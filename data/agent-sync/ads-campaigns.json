@@ -1,0 +1,1585 @@
+{
+ "agent": "ADSTEAM",
+ "source": "Meta Ads (ระดับแคมเปญ รายวัน)",
+ "updated_at": "2026-12-01T11:54:07.151Z",
+ "data_until": "2026-12-01",
+ "leads_until": "2026-12-01",
+ "cutoff": "2026-10-18",
+ "rate": 0.33,
+ "targets": {
+  "cpl_all": 167,
+  "cpl_msg": 167
+ },
+ "note": "งบ/แชท/engagement/ถูกใจ ดึงตรงจาก Meta ระดับแคมเปญ ถึง 1 ธ.ค. (วันล่าสุดอาจยังไม่จบวัน) · ลีดซื้อ: ถึง 30 พ.ย. จากทีม Ads, 1 ธ.ค. นับจาก crm (ยังไม่แยกลีดรายแคมเปญ) · แคมเปญที่หยุดก่อน 18 ต.ค. (เกิน 45 วัน) รวมเป็น \"แคมเปญที่หยุดแล้ว\" · สัปดาห์เริ่มวันจันทร์",
+ "groups": [
+  {
+   "key": "120252195406340210",
+   "kind": "follow",
+   "name": "Follow · 22 มิ.ย.",
+   "status": "active",
+   "tag": "กำลังวิ่ง",
+   "full_name": "SKB : Follow Wuling Chonburi <22 JUN 69> 100-.",
+   "first": "2026-08-01",
+   "last": "2026-12-01"
+  },
+  {
+   "key": "120256479814890210",
+   "kind": "msg",
+   "name": "MINI EV มาถึงชลบุรี · 29 พ.ย.",
+   "status": "active",
+   "tag": "กำลังวิ่ง",
+   "full_name": "ALMANAC : MSG MINI EV มาถึงชลบุรี <29 NOV 69> 300.-",
+   "first": "2026-11-29",
+   "last": "2026-12-01"
+  },
+  {
+   "key": "120256489441320210",
+   "kind": "msg",
+   "name": "PORTA EV · 30 พ.ย.",
+   "status": "active",
+   "tag": "กำลังวิ่ง",
+   "full_name": "SKB : MSG Wuling Chonburi PORTA EV <30 NOV 69>",
+   "first": "2026-11-30",
+   "last": "2026-12-01"
+  },
+  {
+   "key": "120256489479770210",
+   "kind": "msg",
+   "name": "Darion · 30 พ.ย.",
+   "status": "active",
+   "tag": "กำลังวิ่ง",
+   "full_name": "SKB : MSG Wuling Chonburi Darion <30 NOV 69>",
+   "first": "2026-11-30",
+   "last": "2026-12-01"
+  },
+  {
+   "key": "120255763860880210",
+   "kind": "msg",
+   "name": "Darion · 17 ต.ค.",
+   "status": "recent",
+   "tag": "หยุด 30 พ.ย.",
+   "full_name": "SKB : MSG Wuling Chonburi Darion <17 OCT 69> 400.-",
+   "first": "2026-10-17",
+   "last": "2026-11-30"
+  },
+  {
+   "key": "120252184365560210",
+   "kind": "msg",
+   "name": "PORTA EV · 18 มิ.ย.",
+   "status": "recent",
+   "tag": "หยุด 28 พ.ย.",
+   "full_name": "SKB : MSG Wuling Chonburi PORTA EV <18 JUN 69> 550-.",
+   "first": "2026-08-01",
+   "last": "2026-11-28"
+  },
+  {
+   "key": "120256160093670210",
+   "kind": "msg",
+   "name": "Test Drive · 9-22 พ.ย.",
+   "status": "recent",
+   "tag": "หยุด 16 พ.ย.",
+   "full_name": "SKB : MSG Test Drive <9-22 NOV 69> 300.-",
+   "first": "2026-11-09",
+   "last": "2026-11-16"
+  },
+  {
+   "key": "120255480747310210",
+   "kind": "rent",
+   "name": "เช่ารถ · 1 ต.ค.",
+   "status": "recent",
+   "tag": "หยุด 5 พ.ย.",
+   "full_name": "SKB : MSG Wuling Chonburi เช่ารถ <1 OCT 69> 250.-",
+   "first": "2026-10-01",
+   "last": "2026-11-05"
+  },
+  {
+   "key": "120255763907020210",
+   "kind": "msg",
+   "name": "Test Drive · 17 ต.ค.",
+   "status": "recent",
+   "tag": "หยุด 23 ต.ค.",
+   "full_name": "SKB : MSG Wuling Chonburi Test Drive <17 OCT 69>",
+   "first": "2026-10-17",
+   "last": "2026-10-23"
+  },
+  {
+   "key": "OLD",
+   "kind": "msg",
+   "name": "แคมเปญที่หยุดแล้ว (10)",
+   "status": "old",
+   "tag": "หยุดก่อน 18 ต.ค.",
+   "members": [
+    {
+     "name": "AWN · 18 มิ.ย.",
+     "full_name": "SKB : AWN Wuling Chonburi <18 JUN 69> 100-.",
+     "first": "2026-08-01",
+     "last": "2026-10-17",
+     "kind": "awn"
+    },
+    {
+     "name": "EKSION EV · 18 ก.ย.",
+     "full_name": "SKB : MSG Wuling Chonburi EKSION EV <18 SEP 69> 300.-",
+     "first": "2026-09-18",
+     "last": "2026-10-11",
+     "kind": "msg"
+    },
+    {
+     "name": "Test Drive · 1 ต.ค.",
+     "full_name": "SKB : MSG Test Drive <1 OCT 69> 1,000.-",
+     "first": "2026-10-01",
+     "last": "2026-10-04",
+     "kind": "msg"
+    },
+    {
+     "name": "Test Drive · 20-28 ก.ย.",
+     "full_name": "SKB : MSG Test Drive <20-28 SEP 69> 1,000.-",
+     "first": "2026-09-20",
+     "last": "2026-09-28",
+     "kind": "msg"
+    },
+    {
+     "name": "Test Drive 10th · 5-13 ก.ย.",
+     "full_name": "SKB : MSG Test Drive 10th  <5-13 SEP 69> 1,500.-",
+     "first": "2026-09-05",
+     "last": "2026-09-12",
+     "kind": "msg"
+    },
+    {
+     "name": "Service · 24 ส.ค.",
+     "full_name": "SKB : MSG Wuling Chonburi Service <24 AUG 69> 300-.",
+     "first": "2026-08-24",
+     "last": "2026-09-05",
+     "kind": "msg"
+    },
+    {
+     "name": "Big Deal · 21 ส.ค.",
+     "full_name": "SKB : MSG Wuling Big Deal <21 AUG 69> 1,000.-",
+     "first": "2026-08-21",
+     "last": "2026-08-26",
+     "kind": "msg"
+    },
+    {
+     "name": "Test Drive Chonburi · 14 ส.ค.",
+     "full_name": "SKB : MSG Test Drive Chonburi  <14 AUG 69> 2000.-",
+     "first": "2026-08-14",
+     "last": "2026-08-23",
+     "kind": "msg"
+    },
+    {
+     "name": "Test Drive · 10 ส.ค.",
+     "full_name": "SKB : MSG Test Drive   <10 AUG 69> 1,500.-",
+     "first": "2026-08-10",
+     "last": "2026-08-16",
+     "kind": "msg"
+    },
+    {
+     "name": "Test Drive Darion · 27 ก.ค.",
+     "full_name": "SKB : MSG Test Drive Darion  <27 JULY 69> 1,000.-",
+     "first": "2026-08-01",
+     "last": "2026-08-01",
+     "kind": "msg"
+    }
+   ]
+  }
+ ],
+ "campaigns": [
+  {
+   "id": "120252195406340210",
+   "name": "SKB : Follow Wuling Chonburi <22 JUN 69> 100-.",
+   "short": "Follow · 22 มิ.ย.",
+   "kind": "follow",
+   "status": "ACTIVE",
+   "bucket": "active",
+   "spend": 10885.57,
+   "first": "2026-08-01",
+   "last": "2026-12-01"
+  },
+  {
+   "id": "120256479814890210",
+   "name": "ALMANAC : MSG MINI EV มาถึงชลบุรี <29 NOV 69> 300.-",
+   "short": "MINI EV มาถึงชลบุรี · 29 พ.ย.",
+   "kind": "msg",
+   "status": "ACTIVE",
+   "bucket": "active",
+   "spend": 1119.59,
+   "first": "2026-11-29",
+   "last": "2026-12-01"
+  },
+  {
+   "id": "120256489441320210",
+   "name": "SKB : MSG Wuling Chonburi PORTA EV <30 NOV 69>",
+   "short": "PORTA EV · 30 พ.ย.",
+   "kind": "msg",
+   "status": "ACTIVE",
+   "bucket": "active",
+   "spend": 1304.03,
+   "first": "2026-11-30",
+   "last": "2026-12-01"
+  },
+  {
+   "id": "120256489479770210",
+   "name": "SKB : MSG Wuling Chonburi Darion <30 NOV 69>",
+   "short": "Darion · 30 พ.ย.",
+   "kind": "msg",
+   "status": "ACTIVE",
+   "bucket": "active",
+   "spend": 864.54,
+   "first": "2026-11-30",
+   "last": "2026-12-01"
+  },
+  {
+   "id": "120255763860880210",
+   "name": "SKB : MSG Wuling Chonburi Darion <17 OCT 69> 400.-",
+   "short": "Darion · 17 ต.ค.",
+   "kind": "msg",
+   "status": "PAUSED",
+   "bucket": "recent",
+   "spend": 12869.44,
+   "first": "2026-10-17",
+   "last": "2026-11-30"
+  },
+  {
+   "id": "120252184365560210",
+   "name": "SKB : MSG Wuling Chonburi PORTA EV <18 JUN 69> 550-.",
+   "short": "PORTA EV · 18 มิ.ย.",
+   "kind": "msg",
+   "status": "PAUSED",
+   "bucket": "recent",
+   "spend": 59936.02,
+   "first": "2026-08-01",
+   "last": "2026-11-28"
+  },
+  {
+   "id": "120256160093670210",
+   "name": "SKB : MSG Test Drive <9-22 NOV 69> 300.-",
+   "short": "Test Drive · 9-22 พ.ย.",
+   "kind": "msg",
+   "status": "PAUSED",
+   "bucket": "recent",
+   "spend": 1431.89,
+   "first": "2026-11-09",
+   "last": "2026-11-16"
+  },
+  {
+   "id": "120255480747310210",
+   "name": "SKB : MSG Wuling Chonburi เช่ารถ <1 OCT 69> 250.-",
+   "short": "เช่ารถ · 1 ต.ค.",
+   "kind": "rent",
+   "status": "PAUSED",
+   "bucket": "recent",
+   "spend": 7638.74,
+   "first": "2026-10-01",
+   "last": "2026-11-05"
+  },
+  {
+   "id": "120255763907020210",
+   "name": "SKB : MSG Wuling Chonburi Test Drive <17 OCT 69>",
+   "short": "Test Drive · 17 ต.ค.",
+   "kind": "msg",
+   "status": "PAUSED",
+   "bucket": "recent",
+   "spend": 5577.07,
+   "first": "2026-10-17",
+   "last": "2026-10-23"
+  },
+  {
+   "id": "120252195668880210",
+   "name": "SKB : AWN Wuling Chonburi <18 JUN 69> 100-.",
+   "short": "AWN · 18 มิ.ย.",
+   "kind": "awn",
+   "status": "PAUSED",
+   "bucket": "old",
+   "spend": 6605.77,
+   "first": "2026-08-01",
+   "last": "2026-10-17"
+  },
+  {
+   "id": "120255264458560210",
+   "name": "SKB : MSG Wuling Chonburi EKSION EV <18 SEP 69> 300.-",
+   "short": "EKSION EV · 18 ก.ย.",
+   "kind": "msg",
+   "status": "PAUSED",
+   "bucket": "old",
+   "spend": 9332.18,
+   "first": "2026-09-18",
+   "last": "2026-10-11"
+  },
+  {
+   "id": "120255480026850210",
+   "name": "SKB : MSG Test Drive <1 OCT 69> 1,000.-",
+   "short": "Test Drive · 1 ต.ค.",
+   "kind": "msg",
+   "status": "PAUSED",
+   "bucket": "old",
+   "spend": 3400.29,
+   "first": "2026-10-01",
+   "last": "2026-10-04"
+  },
+  {
+   "id": "120255297045680210",
+   "name": "SKB : MSG Test Drive <20-28 SEP 69> 1,000.-",
+   "short": "Test Drive · 20-28 ก.ย.",
+   "kind": "msg",
+   "status": "PAUSED",
+   "bucket": "old",
+   "spend": 7635.5,
+   "first": "2026-09-20",
+   "last": "2026-09-28"
+  },
+  {
+   "id": "120255060109340210",
+   "name": "SKB : MSG Test Drive 10th  <5-13 SEP 69> 1,500.-",
+   "short": "Test Drive 10th · 5-13 ก.ย.",
+   "kind": "msg",
+   "status": "PAUSED",
+   "bucket": "old",
+   "spend": 18513.55,
+   "first": "2026-09-05",
+   "last": "2026-09-12"
+  },
+  {
+   "id": "120254875863210210",
+   "name": "SKB : MSG Wuling Chonburi Service <24 AUG 69> 300-.",
+   "short": "Service · 24 ส.ค.",
+   "kind": "msg",
+   "status": "PAUSED",
+   "bucket": "old",
+   "spend": 2370.97,
+   "first": "2026-08-24",
+   "last": "2026-09-05"
+  },
+  {
+   "id": "120254837735640210",
+   "name": "SKB : MSG Wuling Big Deal <21 AUG 69> 1,000.-",
+   "short": "Big Deal · 21 ส.ค.",
+   "kind": "msg",
+   "status": "PAUSED",
+   "bucket": "old",
+   "spend": 4352.87,
+   "first": "2026-08-21",
+   "last": "2026-08-26"
+  },
+  {
+   "id": "120254669171390210",
+   "name": "SKB : MSG Test Drive Chonburi  <14 AUG 69> 2000.-",
+   "short": "Test Drive Chonburi · 14 ส.ค.",
+   "kind": "msg",
+   "status": "PAUSED",
+   "bucket": "old",
+   "spend": 19187.76,
+   "first": "2026-08-14",
+   "last": "2026-08-23"
+  },
+  {
+   "id": "120254563658260210",
+   "name": "SKB : MSG Test Drive   <10 AUG 69> 1,500.-",
+   "short": "Test Drive · 10 ส.ค.",
+   "kind": "msg",
+   "status": "PAUSED",
+   "bucket": "old",
+   "spend": 14421.11,
+   "first": "2026-08-10",
+   "last": "2026-08-16"
+  },
+  {
+   "id": "120254218455910210",
+   "name": "SKB : MSG Test Drive Darion  <27 JULY 69> 1,000.-",
+   "short": "Test Drive Darion · 27 ก.ค.",
+   "kind": "msg",
+   "status": "PAUSED",
+   "bucket": "old",
+   "spend": 904.04,
+   "first": "2026-08-01",
+   "last": "2026-08-01"
+  }
+ ],
+ "weeks": [
+  {
+   "key": "2026-08-31",
+   "label": "31 ส.ค.–6 ก.ย.",
+   "partial": false,
+   "spend": 11001.13,
+   "by": {
+    "120252184365560210": {
+     "spend": 5351.46,
+     "chats": 29,
+     "eng": 5803,
+     "likes": 10
+    },
+    "120252195406340210": {
+     "spend": 812.13,
+     "chats": 0,
+     "eng": 3389,
+     "likes": 308
+    },
+    "OLD": {
+     "spend": 4837.54,
+     "chats": 24,
+     "eng": 18028,
+     "likes": 2
+    }
+   },
+   "phones": 14,
+   "phones_sales": 14,
+   "phones_rent": 0,
+   "rate": 0.33,
+   "rate_src": "ลีดซื้อทั้งหมด 14 ÷ แชทซื้อ 53 (ก่อน ต.ค. ไม่มีข้อมูลแยกช่องทาง · ค่าบน)"
+  },
+  {
+   "key": "2026-09-07",
+   "label": "7–13 ก.ย.",
+   "partial": false,
+   "spend": 18999.2,
+   "by": {
+    "120252184365560210": {
+     "spend": 1604.79,
+     "chats": 9,
+     "eng": 2378,
+     "likes": 1
+    },
+    "120252195406340210": {
+     "spend": 534.04,
+     "chats": 0,
+     "eng": 1475,
+     "likes": 135
+    },
+    "OLD": {
+     "spend": 16860.37,
+     "chats": 51,
+     "eng": 19498,
+     "likes": 13
+    }
+   },
+   "phones": 20,
+   "phones_sales": 20,
+   "phones_rent": 0,
+   "rate": 0.33,
+   "rate_src": "ลีดซื้อทั้งหมด 20 ÷ แชทซื้อ 60 (ก่อน ต.ค. ไม่มีข้อมูลแยกช่องทาง · ค่าบน)"
+  },
+  {
+   "key": "2026-09-14",
+   "label": "14–20 ก.ย.",
+   "partial": false,
+   "spend": 7096.48,
+   "by": {
+    "120252184365560210": {
+     "spend": 4436.97,
+     "chats": 35,
+     "eng": 6520,
+     "likes": 4
+    },
+    "120252195406340210": {
+     "spend": 823.58,
+     "chats": 0,
+     "eng": 3028,
+     "likes": 256
+    },
+    "OLD": {
+     "spend": 1835.93,
+     "chats": 27,
+     "eng": 20483,
+     "likes": 9
+    }
+   },
+   "phones": 21,
+   "phones_sales": 21,
+   "phones_rent": 0,
+   "rate": 0.33,
+   "rate_src": "ลีดซื้อทั้งหมด 21 ÷ แชทซื้อ 63 (ก่อน ต.ค. ไม่มีข้อมูลแยกช่องทาง · ค่าบน)"
+  },
+  {
+   "key": "2026-09-21",
+   "label": "21–27 ก.ย.",
+   "partial": false,
+   "spend": 12327.9,
+   "by": {
+    "120252184365560210": {
+     "spend": 1625.8,
+     "chats": 7,
+     "eng": 2286,
+     "likes": 2
+    },
+    "120252195406340210": {
+     "spend": 699.17,
+     "chats": 0,
+     "eng": 2591,
+     "likes": 232
+    },
+    "OLD": {
+     "spend": 10002.93,
+     "chats": 82,
+     "eng": 24123,
+     "likes": 13
+    }
+   },
+   "phones": 35,
+   "phones_sales": 35,
+   "phones_rent": 0,
+   "rate": 0.39,
+   "rate_src": "ลีดซื้อทั้งหมด 35 ÷ แชทซื้อ 89 (ก่อน ต.ค. ไม่มีข้อมูลแยกช่องทาง · ค่าบน)"
+  },
+  {
+   "key": "2026-09-28",
+   "label": "28 ก.ย.–4 ต.ค.",
+   "partial": false,
+   "spend": 11977.89,
+   "by": {
+    "120252184365560210": {
+     "spend": 2518.12,
+     "chats": 19,
+     "eng": 7139,
+     "likes": 3
+    },
+    "120252195406340210": {
+     "spend": 690.89,
+     "chats": 0,
+     "eng": 2752,
+     "likes": 251
+    },
+    "OLD": {
+     "spend": 7898.27,
+     "chats": 35,
+     "eng": 24997,
+     "likes": 8
+    },
+    "120255480747310210": {
+     "spend": 870.61,
+     "chats": 131,
+     "eng": 629,
+     "likes": 5
+    }
+   },
+   "phones": 51,
+   "phones_sales": 36,
+   "phones_rent": 15,
+   "rate": 0.67,
+   "rate_src": "ลีดซื้อทั้งหมด 36 ÷ แชทซื้อ 54 (ก่อน ต.ค. ไม่มีข้อมูลแยกช่องทาง · ค่าบน)"
+  },
+  {
+   "key": "2026-10-05",
+   "label": "5–11 ต.ค.",
+   "partial": false,
+   "spend": 9097.73,
+   "by": {
+    "120252184365560210": {
+     "spend": 3408.03,
+     "chats": 13,
+     "eng": 12271,
+     "likes": 2
+    },
+    "120252195406340210": {
+     "spend": 621.14,
+     "chats": 0,
+     "eng": 2252,
+     "likes": 251
+    },
+    "OLD": {
+     "spend": 3486.4,
+     "chats": 8,
+     "eng": 23629,
+     "likes": 1
+    },
+    "120255480747310210": {
+     "spend": 1582.16,
+     "chats": 161,
+     "eng": 509,
+     "likes": 1
+    }
+   },
+   "phones": 69,
+   "phones_sales": 39,
+   "phones_rent": 30,
+   "rate": 0.8,
+   "rate_src": "ลีดซื้อแชท 32 ÷ แชทซื้อ 21"
+  },
+  {
+   "key": "2026-10-12",
+   "label": "12–18 ต.ค.",
+   "partial": false,
+   "spend": 11098.34,
+   "by": {
+    "120252184365560210": {
+     "spend": 5863.51,
+     "chats": 34,
+     "eng": 7709,
+     "likes": 14
+    },
+    "120252195406340210": {
+     "spend": 771.63,
+     "chats": 0,
+     "eng": 3451,
+     "likes": 365
+    },
+    "OLD": {
+     "spend": 570.87,
+     "chats": 0,
+     "eng": 16150,
+     "likes": 0
+    },
+    "120255480747310210": {
+     "spend": 1928.73,
+     "chats": 160,
+     "eng": 614,
+     "likes": 3
+    },
+    "120255763860880210": {
+     "spend": 610.11,
+     "chats": 3,
+     "eng": 603,
+     "likes": 1
+    },
+    "120255763907020210": {
+     "spend": 1353.49,
+     "chats": 1,
+     "eng": 3355,
+     "likes": 2
+    }
+   },
+   "phones": 36,
+   "phones_sales": 27,
+   "phones_rent": 9,
+   "rate": 0.58,
+   "rate_src": "ลีดซื้อแชท 22 ÷ แชทซื้อ 38"
+  },
+  {
+   "key": "2026-10-19",
+   "label": "19–25 ต.ค.",
+   "partial": false,
+   "spend": 12044.83,
+   "by": {
+    "120252184365560210": {
+     "spend": 3781.14,
+     "chats": 24,
+     "eng": 5177,
+     "likes": 3
+    },
+    "120252195406340210": {
+     "spend": 697.13,
+     "chats": 0,
+     "eng": 3228,
+     "likes": 368
+    },
+    "120255480747310210": {
+     "spend": 1653.77,
+     "chats": 99,
+     "eng": 1024,
+     "likes": 2
+    },
+    "120255763860880210": {
+     "spend": 1689.21,
+     "chats": 6,
+     "eng": 5172,
+     "likes": 1
+    },
+    "120255763907020210": {
+     "spend": 4223.58,
+     "chats": 12,
+     "eng": 5355,
+     "likes": 5
+    }
+   },
+   "phones": 60,
+   "phones_sales": 43,
+   "phones_rent": 17,
+   "rate": 0.8,
+   "rate_src": "ลีดซื้อแชท 34 ÷ แชทซื้อ 41"
+  },
+  {
+   "key": "2026-10-26",
+   "label": "26 ต.ค.–1 พ.ย.",
+   "partial": false,
+   "spend": 5735.69,
+   "by": {
+    "120252184365560210": {
+     "spend": 4098.23,
+     "chats": 20,
+     "eng": 7390,
+     "likes": 8
+    },
+    "120252195406340210": {
+     "spend": 697.33,
+     "chats": 0,
+     "eng": 3249,
+     "likes": 318
+    },
+    "120255480747310210": {
+     "spend": 940.13,
+     "chats": 77,
+     "eng": 360,
+     "likes": 4
+    }
+   },
+   "phones": 24,
+   "phones_sales": 15,
+   "phones_rent": 9,
+   "rate": 0.75,
+   "rate_src": "ลีดซื้อแชท 15 ÷ แชทซื้อ 20"
+  },
+  {
+   "key": "2026-11-02",
+   "label": "2–8 พ.ย.",
+   "partial": false,
+   "spend": 8442.44,
+   "by": {
+    "120252184365560210": {
+     "spend": 4296.91,
+     "chats": 26,
+     "eng": 6455,
+     "likes": 5
+    },
+    "120252195406340210": {
+     "spend": 694.31,
+     "chats": 0,
+     "eng": 3562,
+     "likes": 347
+    },
+    "120255480747310210": {
+     "spend": 663.34,
+     "chats": 26,
+     "eng": 847,
+     "likes": 3
+    },
+    "120255763860880210": {
+     "spend": 2787.88,
+     "chats": 47,
+     "eng": 1323,
+     "likes": 3
+    }
+   },
+   "phones": 44,
+   "phones_sales": 41,
+   "phones_rent": 3,
+   "rate": 0.44,
+   "rate_src": "ลีดซื้อแชท 32 ÷ แชทซื้อ 73"
+  },
+  {
+   "key": "2026-11-09",
+   "label": "9–15 พ.ย.",
+   "partial": false,
+   "spend": 8415.08,
+   "by": {
+    "120252184365560210": {
+     "spend": 3572.95,
+     "chats": 24,
+     "eng": 6020,
+     "likes": 2
+    },
+    "120252195406340210": {
+     "spend": 714.64,
+     "chats": 0,
+     "eng": 4651,
+     "likes": 314
+    },
+    "120255763860880210": {
+     "spend": 2730.02,
+     "chats": 24,
+     "eng": 3035,
+     "likes": 5
+    },
+    "120256160093670210": {
+     "spend": 1397.47,
+     "chats": 4,
+     "eng": 4881,
+     "likes": 0
+    }
+   },
+   "phones": 20,
+   "phones_sales": 19,
+   "phones_rent": 1,
+   "rate": 0.33,
+   "rate_src": "ลีดซื้อแชท 16 ÷ แชทซื้อ 52 = 0.31 → พื้น 0.33"
+  },
+  {
+   "key": "2026-11-16",
+   "label": "16–22 พ.ย.",
+   "partial": false,
+   "spend": 5674.51,
+   "by": {
+    "120252184365560210": {
+     "spend": 2812.77,
+     "chats": 25,
+     "eng": 5183,
+     "likes": 6
+    },
+    "120252195406340210": {
+     "spend": 579.17,
+     "chats": 0,
+     "eng": 3374,
+     "likes": 249
+    },
+    "120255763860880210": {
+     "spend": 2248.15,
+     "chats": 36,
+     "eng": 4724,
+     "likes": 7
+    },
+    "120256160093670210": {
+     "spend": 34.42,
+     "chats": 0,
+     "eng": 48,
+     "likes": 0
+    }
+   },
+   "phones": 19,
+   "phones_sales": 19,
+   "phones_rent": 0,
+   "rate": 0.33,
+   "rate_src": "ลีดซื้อแชท 13 ÷ แชทซื้อ 63 = 0.21 → พื้น 0.33"
+  },
+  {
+   "key": "2026-11-23",
+   "label": "23–29 พ.ย.",
+   "partial": false,
+   "spend": 6075.57,
+   "by": {
+    "120252184365560210": {
+     "spend": 2673.54,
+     "chats": 13,
+     "eng": 5382,
+     "likes": 2
+    },
+    "120252195406340210": {
+     "spend": 566.13,
+     "chats": 0,
+     "eng": 3262,
+     "likes": 245
+    },
+    "120255763860880210": {
+     "spend": 2756.05,
+     "chats": 29,
+     "eng": 3275,
+     "likes": 1
+    },
+    "120256479814890210": {
+     "spend": 79.85,
+     "chats": 2,
+     "eng": 27,
+     "likes": 1
+    }
+   },
+   "phones": 14,
+   "phones_sales": 13,
+   "phones_rent": 1,
+   "rate": 0.33,
+   "rate_src": "ลีดซื้อแชท 7 ÷ แชทซื้อ 44 = 0.16 → พื้น 0.33"
+  },
+  {
+   "key": "2026-11-30",
+   "label": "30 พ.ย.–6 ธ.ค. (ถึง 1 ธ.ค.)",
+   "partial": true,
+   "spend": 3438.4,
+   "by": {
+    "120252195406340210": {
+     "spend": 182.07,
+     "chats": 0,
+     "eng": 1004,
+     "likes": 84
+    },
+    "120255763860880210": {
+     "spend": 48.02,
+     "chats": 2,
+     "eng": 112,
+     "likes": 0
+    },
+    "120256479814890210": {
+     "spend": 1039.74,
+     "chats": 38,
+     "eng": 2931,
+     "likes": 6
+    },
+    "120256489441320210": {
+     "spend": 1304.03,
+     "chats": 27,
+     "eng": 2719,
+     "likes": 1
+    },
+    "120256489479770210": {
+     "spend": 864.54,
+     "chats": 16,
+     "eng": 641,
+     "likes": 0
+    }
+   },
+   "phones": 22,
+   "phones_sales": 22,
+   "phones_rent": 0,
+   "rate": null,
+   "rate_src": "ลีดจาก crm (ยังไม่มีอัตราแชท→ลีด รายแคมเปญ)",
+   "leads_only_total": true
+  }
+ ],
+ "months": [
+  {
+   "key": "2026-08",
+   "label": "ส.ค. 2569",
+   "partial": false,
+   "spend": 56925.74,
+   "by": {
+    "120252184365560210": {
+     "spend": 13891.8,
+     "chats": 112,
+     "eng": 22715,
+     "likes": 22
+    },
+    "120252195406340210": {
+     "spend": 1802.21,
+     "chats": 0,
+     "eng": 6550,
+     "likes": 611
+    },
+    "OLD": {
+     "spend": 41231.73,
+     "chats": 216,
+     "eng": 91079,
+     "likes": 43
+    }
+   },
+   "phones": 115,
+   "phones_sales": 114,
+   "phones_rent": 1,
+   "rate": 0.34,
+   "rate_src": "ลีดซื้อทั้งหมด 114 ÷ แชทซื้อ 338 (ก่อน ต.ค. ไม่มีข้อมูลแยกช่องทาง · ค่าบน)"
+  },
+  {
+   "key": "2026-09",
+   "label": "ก.ย. 2569",
+   "partial": false,
+   "spend": 52472.22,
+   "by": {
+    "120252184365560210": {
+     "spend": 13353.62,
+     "chats": 82,
+     "eng": 17694,
+     "likes": 17
+    },
+    "120252195406340210": {
+     "spend": 3155.53,
+     "chats": 0,
+     "eng": 11691,
+     "likes": 1047
+    },
+    "OLD": {
+     "spend": 35963.07,
+     "chats": 202,
+     "eng": 92927,
+     "likes": 42
+    }
+   },
+   "phones": 93,
+   "phones_sales": 93,
+   "phones_rent": 0,
+   "rate": 0.33,
+   "rate_src": "ลีดซื้อทั้งหมด 93 ÷ แชทซื้อ 285 (ก่อน ต.ค. ไม่มีข้อมูลแยกช่องทาง · ค่าบน)"
+  },
+  {
+   "key": "2026-10",
+   "label": "ต.ค. 2569",
+   "partial": false,
+   "spend": 46055.09,
+   "by": {
+    "120252184365560210": {
+     "spend": 18595.14,
+     "chats": 105,
+     "eng": 37428,
+     "likes": 28
+    },
+    "120252195406340210": {
+     "spend": 3078.92,
+     "chats": 0,
+     "eng": 13168,
+     "likes": 1383
+    },
+    "OLD": {
+     "spend": 9529.24,
+     "chats": 25,
+     "eng": 53981,
+     "likes": 4
+    },
+    "120255480747310210": {
+     "spend": 6975.4,
+     "chats": 628,
+     "eng": 3136,
+     "likes": 15
+    },
+    "120255763860880210": {
+     "spend": 2299.32,
+     "chats": 9,
+     "eng": 5775,
+     "likes": 2
+    },
+    "120255763907020210": {
+     "spend": 5577.07,
+     "chats": 13,
+     "eng": 8710,
+     "likes": 7
+    }
+   },
+   "phones": 236,
+   "phones_sales": 156,
+   "phones_rent": 80,
+   "rate": 0.8,
+   "rate_src": "ลีดซื้อแชท 123 ÷ แชทซื้อ 151"
+  },
+  {
+   "key": "2026-11",
+   "label": "พ.ย. 2569",
+   "partial": false,
+   "spend": 30987.87,
+   "by": {
+    "120252184365560210": {
+     "spend": 14095.46,
+     "chats": 91,
+     "eng": 24591,
+     "likes": 17
+    },
+    "120252195406340210": {
+     "spend": 2752.57,
+     "chats": 0,
+     "eng": 15782,
+     "likes": 1246
+    },
+    "120255480747310210": {
+     "spend": 663.34,
+     "chats": 26,
+     "eng": 847,
+     "likes": 3
+    },
+    "120255763860880210": {
+     "spend": 10570.12,
+     "chats": 138,
+     "eng": 12469,
+     "likes": 16
+    },
+    "120256160093670210": {
+     "spend": 1431.89,
+     "chats": 4,
+     "eng": 4929,
+     "likes": 0
+    },
+    "120256479814890210": {
+     "spend": 609.33,
+     "chats": 20,
+     "eng": 1144,
+     "likes": 5
+    },
+    "120256489441320210": {
+     "spend": 506.01,
+     "chats": 9,
+     "eng": 1123,
+     "likes": 1
+    },
+    "120256489479770210": {
+     "spend": 359.15,
+     "chats": 10,
+     "eng": 126,
+     "likes": 0
+    }
+   },
+   "phones": 107,
+   "phones_sales": 102,
+   "phones_rent": 5,
+   "rate": 0.33,
+   "rate_src": "ลีดซื้อแชท 78 ÷ แชทซื้อ 274 = 0.28 → พื้น 0.33"
+  },
+  {
+   "key": "2026-12",
+   "label": "ธ.ค. 2569 (ถึง 1 ธ.ค.)",
+   "partial": true,
+   "spend": 1910.01,
+   "by": {
+    "120252195406340210": {
+     "spend": 96.34,
+     "chats": 0,
+     "eng": 627,
+     "likes": 47
+    },
+    "120256479814890210": {
+     "spend": 510.26,
+     "chats": 20,
+     "eng": 1814,
+     "likes": 2
+    },
+    "120256489441320210": {
+     "spend": 798.02,
+     "chats": 18,
+     "eng": 1596,
+     "likes": 0
+    },
+    "120256489479770210": {
+     "spend": 505.39,
+     "chats": 6,
+     "eng": 515,
+     "likes": 0
+    }
+   },
+   "phones": 13,
+   "phones_sales": 13,
+   "phones_rent": 0,
+   "rate": null,
+   "rate_src": "ลีดจาก crm (ยังไม่มีอัตราแชท→ลีด รายแคมเปญ)",
+   "leads_only_total": true
+  }
+ ],
+ "daily_total": [
+  {
+   "date": "2026-08-01",
+   "spend": 1925.76
+  },
+  {
+   "date": "2026-08-03",
+   "spend": 545.92
+  },
+  {
+   "date": "2026-08-04",
+   "spend": 1159.23
+  },
+  {
+   "date": "2026-08-05",
+   "spend": 967.26
+  },
+  {
+   "date": "2026-08-06",
+   "spend": 991.44
+  },
+  {
+   "date": "2026-08-07",
+   "spend": 896.38
+  },
+  {
+   "date": "2026-08-08",
+   "spend": 1160.32
+  },
+  {
+   "date": "2026-08-09",
+   "spend": 1334.92
+  },
+  {
+   "date": "2026-08-10",
+   "spend": 1543.25
+  },
+  {
+   "date": "2026-08-11",
+   "spend": 2258.75
+  },
+  {
+   "date": "2026-08-12",
+   "spend": 2680.13
+  },
+  {
+   "date": "2026-08-13",
+   "spend": 2879.19
+  },
+  {
+   "date": "2026-08-14",
+   "spend": 4401.4
+  },
+  {
+   "date": "2026-08-15",
+   "spend": 4966.77
+  },
+  {
+   "date": "2026-08-16",
+   "spend": 4215.04
+  },
+  {
+   "date": "2026-08-17",
+   "spend": 1817.19
+  },
+  {
+   "date": "2026-08-18",
+   "spend": 2754.21
+  },
+  {
+   "date": "2026-08-19",
+   "spend": 2976.57
+  },
+  {
+   "date": "2026-08-20",
+   "spend": 2271.63
+  },
+  {
+   "date": "2026-08-21",
+   "spend": 2742.57
+  },
+  {
+   "date": "2026-08-22",
+   "spend": 3847.24
+  },
+  {
+   "date": "2026-08-23",
+   "spend": 3667.47
+  },
+  {
+   "date": "2026-08-24",
+   "spend": 1761.36
+  },
+  {
+   "date": "2026-08-25",
+   "spend": 2640.81
+  },
+  {
+   "date": "2026-08-26",
+   "spend": 520.93
+  },
+  {
+   "date": "2026-09-01",
+   "spend": 1093.65
+  },
+  {
+   "date": "2026-09-02",
+   "spend": 2217.63
+  },
+  {
+   "date": "2026-09-03",
+   "spend": 1833.9
+  },
+  {
+   "date": "2026-09-04",
+   "spend": 2045.45
+  },
+  {
+   "date": "2026-09-05",
+   "spend": 1932.3
+  },
+  {
+   "date": "2026-09-06",
+   "spend": 1878.2
+  },
+  {
+   "date": "2026-09-07",
+   "spend": 2789.97
+  },
+  {
+   "date": "2026-09-08",
+   "spend": 4117.72
+  },
+  {
+   "date": "2026-09-09",
+   "spend": 4001.88
+  },
+  {
+   "date": "2026-09-10",
+   "spend": 2988.44
+  },
+  {
+   "date": "2026-09-11",
+   "spend": 3801.15
+  },
+  {
+   "date": "2026-09-12",
+   "spend": 1300.04
+  },
+  {
+   "date": "2026-09-15",
+   "spend": 978.59
+  },
+  {
+   "date": "2026-09-16",
+   "spend": 1345.45
+  },
+  {
+   "date": "2026-09-17",
+   "spend": 1060.09
+  },
+  {
+   "date": "2026-09-18",
+   "spend": 1137.83
+  },
+  {
+   "date": "2026-09-19",
+   "spend": 1191.04
+  },
+  {
+   "date": "2026-09-20",
+   "spend": 1383.48
+  },
+  {
+   "date": "2026-09-21",
+   "spend": 2259.09
+  },
+  {
+   "date": "2026-09-22",
+   "spend": 1921.97
+  },
+  {
+   "date": "2026-09-23",
+   "spend": 1724.15
+  },
+  {
+   "date": "2026-09-24",
+   "spend": 1714.63
+  },
+  {
+   "date": "2026-09-25",
+   "spend": 1915.06
+  },
+  {
+   "date": "2026-09-26",
+   "spend": 1244.06
+  },
+  {
+   "date": "2026-09-27",
+   "spend": 1548.94
+  },
+  {
+   "date": "2026-09-28",
+   "spend": 1681.72
+  },
+  {
+   "date": "2026-09-29",
+   "spend": 764.71
+  },
+  {
+   "date": "2026-09-30",
+   "spend": 601.08
+  },
+  {
+   "date": "2026-10-01",
+   "spend": 1787.43
+  },
+  {
+   "date": "2026-10-02",
+   "spend": 1240.68
+  },
+  {
+   "date": "2026-10-03",
+   "spend": 3176.96
+  },
+  {
+   "date": "2026-10-04",
+   "spend": 2725.31
+  },
+  {
+   "date": "2026-10-05",
+   "spend": 1675.56
+  },
+  {
+   "date": "2026-10-06",
+   "spend": 1408.76
+  },
+  {
+   "date": "2026-10-07",
+   "spend": 1316.69
+  },
+  {
+   "date": "2026-10-08",
+   "spend": 1372.55
+  },
+  {
+   "date": "2026-10-09",
+   "spend": 1350.96
+  },
+  {
+   "date": "2026-10-10",
+   "spend": 1346.25
+  },
+  {
+   "date": "2026-10-11",
+   "spend": 626.96
+  },
+  {
+   "date": "2026-10-12",
+   "spend": 943.08
+  },
+  {
+   "date": "2026-10-13",
+   "spend": 1506.31
+  },
+  {
+   "date": "2026-10-14",
+   "spend": 796.62
+  },
+  {
+   "date": "2026-10-15",
+   "spend": 1736.43
+  },
+  {
+   "date": "2026-10-16",
+   "spend": 1932.22
+  },
+  {
+   "date": "2026-10-17",
+   "spend": 2001.08
+  },
+  {
+   "date": "2026-10-18",
+   "spend": 2182.6
+  },
+  {
+   "date": "2026-10-19",
+   "spend": 2553.51
+  },
+  {
+   "date": "2026-10-20",
+   "spend": 2647.72
+  },
+  {
+   "date": "2026-10-21",
+   "spend": 1646.6
+  },
+  {
+   "date": "2026-10-22",
+   "spend": 1932.68
+  },
+  {
+   "date": "2026-10-23",
+   "spend": 1615.54
+  },
+  {
+   "date": "2026-10-24",
+   "spend": 756.73
+  },
+  {
+   "date": "2026-10-25",
+   "spend": 892.05
+  },
+  {
+   "date": "2026-10-26",
+   "spend": 785
+  },
+  {
+   "date": "2026-10-27",
+   "spend": 917.42
+  },
+  {
+   "date": "2026-10-28",
+   "spend": 821.41
+  },
+  {
+   "date": "2026-10-29",
+   "spend": 763.43
+  },
+  {
+   "date": "2026-10-30",
+   "spend": 686.81
+  },
+  {
+   "date": "2026-10-31",
+   "spend": 909.74
+  },
+  {
+   "date": "2026-11-01",
+   "spend": 851.88
+  },
+  {
+   "date": "2026-11-02",
+   "spend": 1290.21
+  },
+  {
+   "date": "2026-11-03",
+   "spend": 1317.58
+  },
+  {
+   "date": "2026-11-04",
+   "spend": 1165.03
+  },
+  {
+   "date": "2026-11-05",
+   "spend": 1455.21
+  },
+  {
+   "date": "2026-11-06",
+   "spend": 1314.18
+  },
+  {
+   "date": "2026-11-07",
+   "spend": 949.16
+  },
+  {
+   "date": "2026-11-08",
+   "spend": 951.07
+  },
+  {
+   "date": "2026-11-09",
+   "spend": 1448.77
+  },
+  {
+   "date": "2026-11-10",
+   "spend": 1365.65
+  },
+  {
+   "date": "2026-11-11",
+   "spend": 1165.23
+  },
+  {
+   "date": "2026-11-12",
+   "spend": 1197.82
+  },
+  {
+   "date": "2026-11-13",
+   "spend": 1205.33
+  },
+  {
+   "date": "2026-11-14",
+   "spend": 867.04
+  },
+  {
+   "date": "2026-11-15",
+   "spend": 1165.24
+  },
+  {
+   "date": "2026-11-16",
+   "spend": 963.41
+  },
+  {
+   "date": "2026-11-17",
+   "spend": 353.8
+  },
+  {
+   "date": "2026-11-18",
+   "spend": 1003.75
+  },
+  {
+   "date": "2026-11-19",
+   "spend": 622.93
+  },
+  {
+   "date": "2026-11-20",
+   "spend": 156.73
+  },
+  {
+   "date": "2026-11-21",
+   "spend": 1596.09
+  },
+  {
+   "date": "2026-11-22",
+   "spend": 977.8
+  },
+  {
+   "date": "2026-11-23",
+   "spend": 877.42
+  },
+  {
+   "date": "2026-11-24",
+   "spend": 1468.23
+  },
+  {
+   "date": "2026-11-25",
+   "spend": 1160
+  },
+  {
+   "date": "2026-11-26",
+   "spend": 1107.48
+  },
+  {
+   "date": "2026-11-27",
+   "spend": 1021.94
+  },
+  {
+   "date": "2026-11-28",
+   "spend": 196.7
+  },
+  {
+   "date": "2026-11-29",
+   "spend": 243.8
+  },
+  {
+   "date": "2026-11-30",
+   "spend": 1528.39
+  },
+  {
+   "date": "2026-12-01",
+   "spend": 1910.01
+  }
+ ]
+}
