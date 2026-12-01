@@ -39,7 +39,6 @@ import {
   LogOut,
   Radar,
   Sparkles,
-  ListChecks,
   Megaphone,
   Users,
   Clapperboard,
@@ -182,7 +181,7 @@ const NAV_GROUPS: NavGroup[] = [
     section: 'MARKETING',
     items: [
       { id: 'dashboard', label: 'แดชบอร์ด', short: 'แดชบอร์ด', icon: LayoutDashboard },
-      { id: 'timeline', label: 'ไทม์ไลน์การผลิต', short: 'ไทม์ไลน์', icon: ListChecks },
+      // ไทม์ไลน์การผลิต: ซ่อนเมนู 1 ธ.ค. 2569 (ปันเลือก) — ซ้ำกับคลัง Hook + ปฏิทิน · โค้ด TimelinePage ยังอยู่ ใส่กลับได้
       { id: 'calendarPage', label: 'ปฏิทินคอนเทนต์', short: 'ปฏิทิน', icon: CalendarDays },
       { id: 'board', label: 'บอร์ดคิวงาน', short: 'คิวงาน', icon: KanbanSquare },
       { id: 'tablePage', label: 'ตารางคอนเทนต์', short: 'ตาราง', icon: TableIcon },
