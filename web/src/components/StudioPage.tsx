@@ -488,7 +488,7 @@ ${SPRITE_KF}
   .st-row-more{padding-left:14px}
 }
 .st-card-stale{color:#b45309;font-weight:600}
-.st-pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.st-pill{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
 .st-pill-working{background:var(--info-soft);color:#0369a1}
 .st-pill-waiting{background:var(--warning-soft);color:#b45309}
 .st-pill-done{background:var(--success-soft);color:var(--success-dark)}
@@ -608,7 +608,7 @@ export default function StudioPage({ reports }: { reports: AgentReport[] }) {
   // งานที่รอปัน: รายการ pan_todo ของทีม Ads + การ์ดปัน + ทุกตัวที่สถานะ รอ/ติด — แสดงบนสุด
   const panAsks: { who: string; text: string }[] = [
     ...todos.map((t) => ({ who: 'Ads', text: short(t, 120) })),
-    ...(!todos.length && panStudio.note ? [{ who: 'ปัน', text: short(`${panStudio.value} · ${panStudio.note}`, 140) }] : []),
+    ...(panStudio.state === 'waiting' || panStudio.state === 'blocked' ? [{ who: 'Susan', text: short(`${panStudio.value} · ${panStudio.note || ''}`, 140) }] : []),
     ...(['edit', 'beary', 'susan', 'almanac', 'scout', 'alex'] as const)
       .map((k) => byActor[k])
       .filter((i) => i && (i.state === 'waiting' || i.state === 'blocked'))
@@ -642,7 +642,8 @@ export default function StudioPage({ reports }: { reports: AgentReport[] }) {
 
       <div className="st-depts">
         {DEPTS.flatMap((d) => d.members.map((key) => ({ key, dept: d.title }))).map(({ key, dept }) => {
-          const item = byActor[key];
+          const base = byActor[key];
+          const item = key === 'pan' && panAsks.length ? { ...base, state: 'waiting', value: `รอตัดสินใจ ${panAsks.length} เรื่อง (กล่องสีส้มด้านบน)` } : base;
           const st = STATE_LABEL[item.state || 'idle'] || STATE_LABEL.idle;
           const stale = isStale(item.at);
           return (
