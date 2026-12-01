@@ -53,6 +53,7 @@ import StudioPage from '@/components/StudioPage';
 import SusanPage from '@/components/SusanPage';
 import TimelinePage from '@/components/TimelinePage';
 import LeadsOverviewPage from '@/components/LeadsOverviewPage';
+import AdsTeamPage from '@/components/AdsTeamPage';
 
 const STATUS_LABELS: Record<PostStatus, string> = {
   DRAFT: 'ร่าง',
@@ -103,6 +104,7 @@ type PageId =
   | 'scout'
   | 'susan'
   | 'ads'
+  | 'adsTeam'
   | 'tiktok'
   | 'tiktokStudio'
   | 'leadsOverview'
@@ -149,7 +151,10 @@ const NAV_GROUPS: NavGroup[] = [
     id: 'ADS',
     label: 'ADS · ทีมโฆษณา Meta',
     section: 'AI_TEAM',
-    items: [{ id: 'ads', label: 'ภาพรวมโฆษณา', short: 'ADS', icon: Megaphone }],
+    items: [
+      { id: 'adsTeam', label: 'ทีม Ads · ฉบับเต็ม', short: 'ADS', icon: Megaphone },
+      { id: 'ads', label: 'การ์ดสรุปโฆษณา', short: 'สรุปADS', icon: Megaphone },
+    ],
   },
   {
     id: 'TIKTOK',
@@ -678,6 +683,8 @@ export default function AppShell() {
           {error && <div className="error show">{error}</div>}
 
           {page === 'scout' && <AgentReportPage agent="SCOUT" reports={data?.agentReports || []} />}
+
+          {page === 'adsTeam' && <AdsTeamPage />}
 
           {page === 'ads' && <AgentReportPage agent="ADS" reports={data?.agentReports || []} leads={data?.leads || []} />}
 
