@@ -174,7 +174,8 @@ async function main() {
   if (ads) console.log(`ADS: sync ${await syncReport(supabase, 'ADS', 'ads', ads, { pruneStale: true })} rows`);
   const adsTeam = readJsonIfExists(join(DATA_DIR, 'ads-team.json'));
   if (adsTeam) console.log(`ADS TEAM (artifact): sync ${await syncAdsTeam(supabase, adsTeam)} rows`);
-  if (almanac) console.log(`ALMANAC: sync ${await syncReport(supabase, 'ALMANAC', 'almanac', almanac)} rows`);
+  // ALMANAC เขียนการ์ดของตัวเอง (almanac-*) ลง Supabase ทุกรอบ 19:37 ตั้งแต่ 1 ธ.ค. 2569 → ห้ามซิงก์ almanac.json ทับ
+  if (almanac) console.log('ALMANAC: ข้าม (ALMANAC อัปเดตการ์ดเองใน Supabase · almanac.json เป็นสำเนาเก่า)');
   if (tiktok) console.log(`TIKTOK: sync ${await syncReport(supabase, 'TIKTOK', 'tiktok', tiktok)} rows`);
 
   if (!scout && !susan && !ads && !almanac && !tiktok) {
