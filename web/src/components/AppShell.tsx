@@ -94,6 +94,16 @@ function formatChipClass(format: string) {
   return format === 'วิดีโอ' ? 'chip-video' : 'chip-image';
 }
 
+/* คอนเทนต์ที่ AI ทำ (ALMANAC ลงปฏิทินให้ · id P-ALM-<brief_id> · tags ALMANAC / เสียงAI) → สีม่วงแยกจากงานทีม */
+function isAiPost(p: Pick<Post, 'id' | 'owner' | 'tags'>) {
+  const tags = (p.tags || '').toUpperCase();
+  return p.owner === 'ALMANAC' || (p.id || '').startsWith('P-ALM-') || tags.includes('ALMANAC') || tags.includes('เสียงAI'.toUpperCase());
+}
+
+function postChipClass(p: Post) {
+  return isAiPost(p) ? 'chip-ai' : formatChipClass(p.format);
+}
+
 function attrUrl(url: string) {
   const s = (url || '').trim();
   if (!/^https?:\/\//i.test(s)) return '#';
@@ -1864,6 +1874,13 @@ function CalendarPage({
         </div>
       </div>
 
+      <div className="calendar-legend" aria-label="คำอธิบายสี">
+        <span><i className="sw sw-ai" /><span className="ai-badge">AI</span>คอนเทนต์ AI (ALMANAC)</span>
+        <span><i className="sw sw-video" />วิดีโอของทีม</span>
+        <span><i className="sw sw-image" />ภาพของทีม</span>
+        <span className="legend-dot-note">จุดหน้าชื่อ = สถานะ</span>
+      </div>
+
       {/* มือถือ: แสดงเป็นรายการตามวัน (agenda) แทนตาราง 7 ช่องที่แคบเกินอ่าน */}
       <div className="agenda">
         {agendaDays.length ? (
@@ -1878,10 +1895,10 @@ function CalendarPage({
                 <div className="agenda-items">
                   {items.length ? (
                     items.map((p) => (
-                      <button className={`agenda-item ${formatChipClass(p.format)}`} key={p.id} onClick={() => onOpenPost(p)}>
+                      <button className={`agenda-item ${postChipClass(p)}`} key={p.id} onClick={() => onOpenPost(p)}>
                         <span className="dot" style={{ background: statusDotColor(p.status) }} />
                         <span className="agenda-time">{p.time}</span>
-                        <span className="agenda-title">{p.title}</span>
+                        <span className="agenda-title">{isAiPost(p) && <span className="ai-badge">AI</span>}{p.title}</span>
                         <span className="agenda-meta">{p.channel} · {statusLabel(p.status)}</span>
                       </button>
                     ))
@@ -1909,8 +1926,9 @@ function CalendarPage({
               <div className={`day ${outside ? 'outside' : ''} ${isToday ? 'today' : ''}`} key={i}>
                 <div className="daynum">{d.getDate()}</div>
                 {dayPosts.map((p) => (
-                  <div className={`chip ${formatChipClass(p.format)}`} key={p.id} onClick={() => onOpenPost(p)}>
+                  <div className={`chip ${postChipClass(p)}`} key={p.id} onClick={() => onOpenPost(p)}>
                     <span className="dot" style={{ background: statusDotColor(p.status) }} />
+                    {isAiPost(p) && <span className="ai-badge">AI</span>}
                     {p.time} {p.title}
                   </div>
                 ))}
