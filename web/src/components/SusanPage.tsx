@@ -245,6 +245,7 @@ export default function SusanPage({
     { id: 'pending', label: `รอพิจารณา (${byInterest('pending').length})`, list: byInterest('pending'), emptyText: 'ยังไม่มี Hook รอพิจารณา' },
     { id: 'interested', label: `สนใจ (${byInterest('interested').length})`, list: byInterest('interested'), emptyText: 'ยังไม่มี Hook ที่ทำเครื่องหมายว่าสนใจ' },
     { id: 'not_interested', label: `ไม่สนใจ (${byInterest('not_interested').length})`, list: byInterest('not_interested'), emptyText: 'ยังไม่มี Hook ที่ทำเครื่องหมายว่าไม่สนใจ' },
+    { id: 'archived', label: `เก็บถาวร (${byInterest('archived').length})`, list: byInterest('archived'), emptyText: 'ยังไม่มี Hook ที่เก็บถาวร' },
   ];
   const active = tabs.find((t) => t.id === tab) || tabs[0];
 
