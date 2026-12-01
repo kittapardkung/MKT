@@ -64,7 +64,10 @@ Claude session)
   วิธีอัปเดต: ArtifactData get/list (`reports/latest`, `reports/perf`, `proposals`, `ideas`, `runs/log`) ด้วย `out_dir=<DIR>`
   → `node web/scripts/pack-ads-team.mjs <DIR>` → commit + push · หน้าเว็บอ่านอย่างเดียว (อนุมัติ/ส่งไอเดียยังทำใน Artifact)
 
-- `tiktok.json` → sync เข้า `agent_reports` (id: `tiktok-summary`, `tiktok-briefs`, ...) — บันทึกการทำงาน
+- `tiktok.json` → **ไม่ซิงก์แล้ว (1 ธ.ค. 2569 · X11 · E130 · S41)** — แต่ละทีมแก้การ์ด `tiktok-*` ของตัวเองตรงใน `agent_reports` (ใส่ `updated_by`):
+  edit = `tiktok-summary` / `tiktok-briefs` / `tiktok-content_dashboard` + item `edit` ใน `tiktok-studio` · Susan = `tiktok-calendar` / `tiktok-daily_report` / `tiktok-todo` + item `susan`/`pan` ใน `tiktok-studio`
+  · ไฟล์นี้เป็นสำเนาเก่า ห้ามใช้ทับ (เดิม push ไฟล์ใดก็ได้ใน data/agent-sync จะเขียนการ์ด TIKTOK ทั้งหน้ากลับเป็นของเก่า)
+- (เดิม) `tiktok.json` → sync เข้า `agent_reports` (id: `tiktok-summary`, `tiktok-briefs`, ...) — บันทึกการทำงาน
   TikTok Content Pipeline (สถานะบรีฟ · ลำดับงาน · ICP PORTA · ข้อตกลง) Claude อัปเดตเองจากเอกสารโปรเจกต์
   ต้องรัน `supabase/migrate_tiktok_agent.sql` ก่อน sync ครั้งแรก · ห้ามใส่ชื่อลูกค้าในไฟล์นี้
 
@@ -73,7 +76,7 @@ Claude session)
 หน้า "ห้องทำงาน AI" อ่านสถานะของแต่ละตัวจากรายงานล่าสุดของทีมนั้นเอง: Alex / Beary / สิ่งที่ปันต้องทำ
 มาจาก `ads.json` ส่วน Susan มาจาก `susan.json` และ SCOUT มาจาก `scout.json` ไม่ต้องเขียนสถานะของตัวเหล่านี้ซ้ำ
 
-**edit ไม่มีรายงานของตัวเอง → Susan เป็นคนอัปเดตการ์ด edit** ใน `tiktok.json` → `studio.items`
+**(ยกเลิก 1 ธ.ค. 2569 · edit อัปเดตเองตาม E130)** ~~edit ไม่มีรายงานของตัวเอง → Susan เป็นคนอัปเดตการ์ด edit~~ ใน `tiktok.json` → `studio.items`
 ทุกครั้งที่ **ออกใบงาน EDIT-xxx ใหม่** หรือ **รับงานคืนจาก edit** (แล้ว commit + push ตามปกติ):
 
 - item `actor: "edit"`: `value` สั้นๆ (เช่น "กำลังตัด EDIT-20261124-01" / "ส่งงานครบแล้ว") · `note` = รหัสใบงาน + สิ่งที่ทำ
