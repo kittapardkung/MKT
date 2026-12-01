@@ -42,7 +42,8 @@ export async function fetchBootstrap(): Promise<Bootstrap> {
         'lead_id, created_date, created_time, customer_name, phone_number, interested_model, source, assigned_sales, lead_status, lead_temperature, sales_reply, follow_up_note'
       ),
     // ตาราง agent_reports อาจยังไม่ถูกสร้าง (ต้องรัน migrate_agent_workflow.sql ก่อน) — ไม่ให้ล้มทั้งหน้าถ้ายังไม่มี
-    supabase.from('agent_reports').select('*').order('agent').order('sort_order'),
+    // ไม่โหลดแถว adsteam-* (ข้อมูลดิบก้อนใหญ่ของหน้า "ทีม Ads · ฉบับเต็ม") ตอนเปิดแอป — หน้านั้นโหลดเอง
+    supabase.from('agent_reports').select('*').not('id', 'like', 'adsteam-%').order('agent').order('sort_order'),
   ]);
 
   if (postsRes.error) throw postsRes.error;
@@ -277,4 +278,20 @@ export async function promoteIdea(
   if (ideaErr) throw ideaErr;
 
   await log(postId, 'PROMOTE_IDEA', '', 'DRAFT', idea.title, who);
+}
+
+// หน้า "ทีม Ads · ฉบับเต็ม" — ข้อมูลทั้งหมดจาก Artifact ทีม Ads (sync ผ่าน data/agent-sync/ads-team.json)
+export async function fetchAdsTeam() {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from('agent_reports')
+    .select('id, data, updated_at')
+    .like('id', 'adsteam-%');
+  if (error) throw error;
+  const out: Record<string, { payload: unknown; exported_at?: string; source?: string; updated_at: string }> = {};
+  for (const r of data || []) {
+    const d = (r.data || {}) as { payload?: unknown; exported_at?: string; source?: string };
+    out[String(r.id).replace('adsteam-', '')] = { payload: d.payload, exported_at: d.exported_at, source: d.source, updated_at: r.updated_at };
+  }
+  return out;
 }

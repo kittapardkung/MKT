@@ -90,7 +90,8 @@ async function syncReport(supabase, agent, idPrefix, doc, { pruneStale = false }
       .from('agent_reports')
       .delete()
       .eq('agent', agent)
-      .not('id', 'in', `(${keep})`);
+      .not('id', 'in', `(${keep})`)
+      .not('id', 'like', 'adsteam-%'); // แถวของหน้า "ทีม Ads · ฉบับเต็ม" ไม่ใช่การ์ดของ ads.json — ห้ามลบ
     if (delErr) throw delErr;
   }
   return rows.length;
@@ -127,6 +128,31 @@ async function syncSusanHooks(supabase, doc) {
   return rows.length;
 }
 
+// ads-team.json = ข้อมูลทั้งหมดจาก Artifact ทีม Ads (รายงาน · ผลรายแคมเปญ · ข้อเสนอ · ไอเดีย · บันทึก)
+// เก็บใน agent_reports (agent ADS, id adsteam-*) เป็นข้อมูลดิบ — หน้า AdsTeamPage โหลดเองเฉพาะตอนเปิดหน้า
+async function syncAdsTeam(supabase, doc) {
+  const parts = [
+    ['report', 'รายงานล่าสุดทีม Ads', doc.report],
+    ['perf', 'ผลรายแคมเปญ รายสัปดาห์/รายเดือน', doc.perf],
+    ['proposals', 'ข้อเสนอของ Beary', { items: doc.proposals || [] }],
+    ['ideas', 'คลังไอเดีย Susan (ทีม Ads)', { items: doc.ideas || [] }],
+    ['log', 'บันทึกการทำงานทีม Ads', { items: doc.log || [] }],
+  ].filter(([, , v]) => v);
+  const rows = parts.map(([section, title, payload], i) => ({
+    id: `adsteam-${section}`,
+    agent: 'ADS',
+    section: `adsteam_${section}`,
+    title,
+    body: doc.exported_at || '',
+    data: { kind: 'adsteam', source: doc.source_artifact, exported_at: doc.exported_at, payload },
+    sort_order: 900 + i,
+    updated_at: new Date().toISOString(),
+  }));
+  const { error } = await supabase.from('agent_reports').upsert(rows, { onConflict: 'id' });
+  if (error) throw error;
+  return rows.length;
+}
+
 async function main() {
   const supabaseUrl = requireEnv('NEXT_PUBLIC_SUPABASE_URL');
   const supabaseSecretKey = requireEnv('SUPABASE_SECRET_KEY');
@@ -146,6 +172,8 @@ async function main() {
     console.log(`SUSAN: sync ${await syncSusanHooks(supabase, susan)} hooks`);
   }
   if (ads) console.log(`ADS: sync ${await syncReport(supabase, 'ADS', 'ads', ads, { pruneStale: true })} rows`);
+  const adsTeam = readJsonIfExists(join(DATA_DIR, 'ads-team.json'));
+  if (adsTeam) console.log(`ADS TEAM (artifact): sync ${await syncAdsTeam(supabase, adsTeam)} rows`);
   if (almanac) console.log(`ALMANAC: sync ${await syncReport(supabase, 'ALMANAC', 'almanac', almanac)} rows`);
   if (tiktok) console.log(`TIKTOK: sync ${await syncReport(supabase, 'TIKTOK', 'tiktok', tiktok)} rows`);
 

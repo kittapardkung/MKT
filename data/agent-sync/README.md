@@ -58,6 +58,12 @@ Claude session)
 - `ads.json` → sync เข้า `agent_reports` (id: `ads-summary`, `ads-creatives`, ...) — ข้อมูลนี้
   Claude ดึงเองจาก Meta Ads API โดยตรง ไม่ได้มาจาก Artifact/Routine
 
+- `ads-team.json` → ข้อมูล**ทั้งหมด**ของ Artifact ทีม Ads (https://claude.ai/artifact/EiRWpB6rQ2FnXtfAqRcbSC):
+  รายงานล่าสุด · ผลรายแคมเปญ รายสัปดาห์/เดือน · ข้อเสนอของ Beary · คลังไอเดีย · บันทึก → `agent_reports`
+  (agent ADS, id `adsteam-report/perf/proposals/ideas/log`) แสดงที่หน้า **ทีม Ads · ฉบับเต็ม** ใน web app
+  วิธีอัปเดต: ArtifactData get/list (`reports/latest`, `reports/perf`, `proposals`, `ideas`, `runs/log`) ด้วย `out_dir=<DIR>`
+  → `node web/scripts/pack-ads-team.mjs <DIR>` → commit + push · หน้าเว็บอ่านอย่างเดียว (อนุมัติ/ส่งไอเดียยังทำใน Artifact)
+
 - `tiktok.json` → sync เข้า `agent_reports` (id: `tiktok-summary`, `tiktok-briefs`, ...) — บันทึกการทำงาน
   TikTok Content Pipeline (สถานะบรีฟ · ลำดับงาน · ICP PORTA · ข้อตกลง) Claude อัปเดตเองจากเอกสารโปรเจกต์
   ต้องรัน `supabase/migrate_tiktok_agent.sql` ก่อน sync ครั้งแรก · ห้ามใส่ชื่อลูกค้าในไฟล์นี้
