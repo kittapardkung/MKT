@@ -167,11 +167,13 @@ function DailySpendChartWithLeads({
   updatedAt,
   leads,
 }: {
-  items: { label: string; value: number; highlight?: boolean }[];
+  items: { label: string; value: number; highlight?: boolean; leads?: number }[];
   updatedAt: string;
   leads: Lead[];
 }) {
   const leadCounts = useMemo(() => {
+    // ถ้าไฟล์ ads.json ใส่จำนวนลีดรายวันมาเอง (นับจาก crm) ให้ใช้ค่านั้น — รองรับช่วงข้ามเดือน เช่น 45 วันย้อนหลัง
+    if (items.some((it) => typeof it.leads === 'number')) return items.map((it) => it.leads || 0);
     const byDay = new Map<string, number>();
     leads.forEach((l) => {
       const d = parseDate(l.created_date || '');
