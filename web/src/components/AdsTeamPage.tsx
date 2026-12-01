@@ -54,7 +54,7 @@ const GCOL: Record<string, string> = {
   PORTA: '#2a78d6',
   MINI: '#e0699a',
 };
-const gcol = (k: string, i = 0) => GCOL[k] || ['#2a78d6', '#3e9e4f', '#7b5cc4', '#d9762b', '#1b9aa8', '#b58b00', '#c4508a', '#8a8f98'][i % 8];
+const gcol = (k: string, i = 0) => GCOL[k] || (k === 'OLD' ? '#374151' : null) || ['#2a78d6', '#3e9e4f', '#7b5cc4', '#d9762b', '#1b9aa8', '#b58b00', '#c4508a', '#8a8f98', '#0f4c81', '#9bc53d', '#e4572e', '#5d4037'][i % 12];
 
 /* ---------------- small UI ---------------- */
 function Pill({ tone = 'mute', children }: { tone?: string; children: ReactNode }) {
@@ -449,6 +449,8 @@ export default function AdsTeamPage({ initial, reports = [], leads = [] }: { ini
 
   const R: any = bundle?.report?.payload;
   const P: any = bundle?.perf?.payload;
+  // ผลรายแคมเปญจริงจาก Meta (ads-campaigns.json) — ใช้แทนกลุ่มแคมเปญเก่าของ Artifact ถ้ามี
+  const CP: any = (bundle as any)?.campaigns?.payload;
   const PROPS: any[] = (bundle?.proposals?.payload as any)?.items || [];
   const IDEAS: any[] = (bundle?.ideas?.payload as any)?.items || [];
   const LOG: any[] = (bundle?.log?.payload as any)?.items || [];
@@ -464,12 +466,14 @@ export default function AdsTeamPage({ initial, reports = [], leads = [] }: { ini
     );
 
   const pending = PROPS.filter((p) => p.status === 'pending').length;
+  const nowMonth = bkkMonth();
+  const newMonth = !!R.month && nowMonth > R.month && R.goal?.month !== nowMonth;
   return (
     <div className="at-wrap">
       <div className="agent-header agent-ads">
         <span className="agent-badge">ADS</span>
         <div>
-          <h1 style={{ margin: 0 }}>{R.goal?.title || 'ทีม Ads · ฉบับเต็ม'}</h1>
+          <h1 style={{ margin: 0 }}>{newMonth ? `ทีม Ads · ${thMonth(nowMonth)} · เป้ารอปันกำหนด` : R.goal?.title || 'ทีม Ads · ฉบับเต็ม'}</h1>
           <div className="meta">
             อัปเดต {thDateTime(R.generated_at)} · ข้อมูลโฆษณาถึง {thDate(R.data_until)} · ลีดจาก {R.sources?.sheet || '–'} ·{' '}
             {R.run_type === 'scheduled' ? 'รอบอัตโนมัติ' : 'รอบสั่งงานเอง'} ·{' '}
@@ -480,7 +484,22 @@ export default function AdsTeamPage({ initial, reports = [], leads = [] }: { ini
         </div>
       </div>
 
-      <GoalStrip R={R} />
+      {newMonth ? (
+        <>
+          <NewMonthStrip month={nowMonth} CP={CP} leads={leads} />
+          <details className="card at-prevmonth">
+            <summary>
+              <b>สรุปปิดเดือน {thMonth(R.month)}</b>
+              <span>
+                {R.goal?.phones_label || 'ลีดซื้อ'} {n0(R.mtd?.phones ?? R.mtd?.leads_buy)}/{n0(R.goal?.phones)} · งบ {baht(R.mtd?.spend)}/{baht(R.goal?.budget_cap)} · {baht(R.mtd?.cpl)}/ลีด
+              </span>
+            </summary>
+            <GoalStrip R={R} bare />
+          </details>
+        </>
+      ) : (
+        <GoalStrip R={R} />
+      )}
 
       <nav className="at-tabs" role="tablist">
         {TABS.map(([k, l, Icon, short]) => (
@@ -495,7 +514,7 @@ export default function AdsTeamPage({ initial, reports = [], leads = [] }: { ini
 
       <section className="at-sec">
         {tab === 'overview' && <Overview R={R} PROPS={PROPS} go={pick} cards={cards} leads={leads} />}
-        {tab === 'perf' && <Perf P={P} />}
+        {tab === 'perf' && <Perf P={CP || P} />}
         {tab === 'alex' && <AlexTab R={R} cards={cards} leads={leads} />}
         {tab === 'beary' && <BearyTab R={R} PROPS={PROPS} cards={cards} leads={leads} />}
         {tab === 'susan' && <SusanTab R={R} IDEAS={IDEAS} />}
@@ -513,7 +532,53 @@ export default function AdsTeamPage({ initial, reports = [], leads = [] }: { ini
   );
 }
 
-function GoalStrip({ R }: { R: any }) {
+const TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const bkkMonth = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7);
+const thMonth = (ym?: string) => (ym && /^\d{4}-\d{2}/.test(ym) ? `${TH_MON[+ym.slice(5, 7) - 1]} ${+ym.slice(0, 4) + 543}` : ym || '');
+// ตัวเลขอ้างอิงที่ทีม Ads เสนอ (ยังไม่ใช่งบอนุมัติ) — ลบ/เปลี่ยนเมื่อปันกำหนดงบจริง
+const MONTH_REF: Record<string, string> = { '2026-12': 'ทีม Ads เคยเสนอเพดาน ≈฿46,800 (เป็นตัวเลขอ้างอิง ยังไม่ใช่งบอนุมัติ)' };
+
+function NewMonthStrip({ month, CP, leads }: { month: string; CP: any; leads: Lead[] }) {
+  // ลีดซื้อ = ลีดใน CRM ที่สร้างตั้งแต่วันที่ 1 ของเดือน และไม่มีคำว่า "เช่า" (นิยามเดียวกับทีม Ads)
+  const mine = leads.filter((l) => (l.created_date || '').slice(0, 7) === month);
+  const buy = mine.filter((l) => !/เช่า/.test(`${l.interested_model || ''} ${l.source || ''}`)).length;
+  const rent = mine.length - buy;
+  const days: any[] = (CP?.daily_total || []).filter((d: any) => String(d.date).slice(0, 7) === month);
+  const spend = days.length ? days.reduce((t, d) => t + (d.spend || 0), 0) : null;
+  const spendUntil = days.length ? days[days.length - 1].date : null;
+  const cpl = isNum(spend) && buy > 0 ? spend / buy : null;
+  return (
+    <div className="card at-goal">
+      <div className="at-meter">
+        <div className="row">
+          <p className="at-eyebrow">ลีดซื้อ {thMonth(month)}</p>
+          <span className="at-mute">นับตั้งแต่ 1 {TH_MON[+month.slice(5) - 1]}</span>
+        </div>
+        <div className="row">
+          <span className="big">{n0(buy)}</span>
+          <span className="at-mute">/ เป้า รอปันกำหนด</span>
+        </div>
+        <p className="foot">นับสดจาก CRM · ไม่นับลีดเช่า{rent ? ` (เช่า ${n0(rent)})` : ''}</p>
+      </div>
+      <div className="at-meter">
+        <div className="row">
+          <p className="at-eyebrow">งบที่ใช้ {thMonth(month)}</p>
+          <span className="at-mute">{spendUntil ? `Meta ถึง ${thDate(spendUntil)}` : 'ยังไม่มีข้อมูลงบเดือนนี้'}</span>
+        </div>
+        <div className="row">
+          <span className="big">{baht(spend)}</span>
+          <span className="at-mute">/ เพดาน รอปันกำหนด</span>
+        </div>
+        <p className="foot">ต้นทุน/ลีด {cpl == null ? '–' : baht(cpl)}{spendUntil ? ' · วันล่าสุดยังไม่จบวัน' : ''}</p>
+      </div>
+      <p className="at-verdict">
+        <b>เดือนใหม่เริ่มนับแล้ว</b> — เป้าลีดและเพดานงบ {thMonth(month)} รอปันกำหนด{MONTH_REF[month] ? ` · ${MONTH_REF[month]}` : ''}
+      </p>
+    </div>
+  );
+}
+
+function GoalStrip({ R, bare }: { R: any; bare?: boolean }) {
   const m = R.mtd || {},
     g = R.goal || {};
   const phones = m.phones ?? m.leads_buy;
@@ -526,7 +591,7 @@ function GoalStrip({ R }: { R: any }) {
     return 'อยู่ในแผน';
   })();
   return (
-    <div className="card at-goal">
+    <div className={(bare ? '' : 'card ') + 'at-goal'}>
       <div className="at-meter">
         <div className="row">
           <p className="at-eyebrow">{g.phones_label || 'ลีดที่ได้'}</p>
@@ -720,8 +785,9 @@ function perfRow(P: any, per: any, key: string) {
   if (!x) return { spend: 0, chats: 0, eng: 0, likes: 0, phones: null, cpc: null, cpp: null, kind: g?.kind, est: false, empty: true };
   let phones: number | null = null,
     est = false;
-  const rate = isNum(per.rate) ? per.rate : P.rate;
-  if (g.kind === 'msg') {
+  // ช่วงที่ยังไม่มีอัตราแชท→ลีด (เช่น ลีดนับจาก crm แต่ยังไม่แยกรายแคมเปญ) → ไม่ประมาณ
+  const rate = isNum(per.rate) ? per.rate : per.leads_only_total || per.no_leads ? null : P.rate;
+  if (g.kind === 'msg' && isNum(rate)) {
     phones = (x.chats || 0) * rate;
     est = true;
   } else if (g.kind === 'rent') phones = per.phones_rent;
@@ -742,7 +808,13 @@ function Perf({ P }: { P: any }) {
   const periods: any[] = (view === 'months' ? P.months : P.weeks) || [];
   const gk = P.groups.some((g: any) => g.key === group) ? group : 'ALL';
   const lastFull = periods.length > 1 && periods[periods.length - 1].partial ? periods.length - 2 : periods.length - 1;
-  const idx = sel != null && periods[sel] ? sel : lastFull;
+  // แคมเปญที่เพิ่งเริ่ม/หยุดไปแล้ว: ถ้าช่วงที่เลือกอัตโนมัติไม่มีข้อมูล ใช้ช่วงล่าสุดที่มีข้อมูลของแคมเปญนั้น
+  const lastWith = (() => {
+    if (group === 'ALL' || periods[lastFull]?.by?.[group]) return lastFull;
+    for (let i = periods.length - 1; i >= 0; i--) if (periods[i].by?.[group]?.spend > 0) return i;
+    return lastFull;
+  })();
+  const idx = sel != null && periods[sel] ? sel : lastWith;
   const cur = periods[idx],
     prev = periods[idx - 1];
   const kind = gk === 'ALL' ? 'all' : P.groups.find((g: any) => g.key === gk).kind;
@@ -788,14 +860,53 @@ function Perf({ P }: { P: any }) {
           </div>
         }
       >
-        <div className="at-chips">
-          {[{ key: 'ALL', name: 'ทั้งบัญชี' }, ...P.groups].map((g: any, i: number) => (
-            <button key={g.key} aria-pressed={gk === g.key} onClick={() => setGroup(g.key)}>
-              <i style={{ background: g.key === 'ALL' ? '#111827' : gcol(g.key, i) }} />
-              {g.name}
-            </button>
-          ))}
-        </div>
+        {P.groups.some((g: any) => g.status) ? (
+          <>
+            {(
+              [
+                ['', [{ key: 'ALL', name: 'ทั้งบัญชี' }]],
+                ['กำลังวิ่ง', P.groups.filter((g: any) => g.status === 'active')],
+                ['หยุดแล้ว · มีผลใน 45 วันล่าสุด', P.groups.filter((g: any) => g.status === 'recent')],
+                ['เก่ากว่า 45 วัน', P.groups.filter((g: any) => g.status === 'old')],
+              ] as [string, any[]][]
+            )
+              .filter(([, l]) => l.length)
+              .map(([title, l]) => (
+                <div key={title || 'all'} className="at-chipgrp">
+                  {title && <p className="at-eyebrow">{title}</p>}
+                  <div className="at-chips">
+                    {l.map((g: any) => {
+                      const i = P.groups.findIndex((x: any) => x.key === g.key);
+                      return (
+                        <button key={g.key} aria-pressed={gk === g.key} onClick={() => { setGroup(g.key); setSel(null); }} title={g.full_name || g.name}>
+                          <i style={{ background: g.key === 'ALL' ? '#111827' : gcol(g.key, i) }} />
+                          {g.name}
+                          {g.tag && <span className={'at-ctag' + (g.status === 'active' ? ' on' : '')}>{g.tag}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            {gk === 'OLD' && (
+              <p className="at-note">
+                รวม: {(P.groups.find((g: any) => g.key === 'OLD')?.members || []).map((m: any) => `${m.name} (ถึง ${thDate(m.last)})`).join(' · ')}
+              </p>
+            )}
+            <p className="at-note">
+              รายชื่อแคมเปญและตัวเลขจาก Meta ข้อมูลถึง {thDate(P.data_until)} (วันล่าสุดยังไม่จบวัน) · อัปเดต {thDateTime(P.updated_at)}
+            </p>
+          </>
+        ) : (
+          <div className="at-chips">
+            {[{ key: 'ALL', name: 'ทั้งบัญชี' }, ...P.groups].map((g: any, i: number) => (
+              <button key={g.key} aria-pressed={gk === g.key} onClick={() => setGroup(g.key)}>
+                <i style={{ background: g.key === 'ALL' ? '#111827' : gcol(g.key, i) }} />
+                {g.name}
+              </button>
+            ))}
+          </div>
+        )}
       </Panel>
       {cur && (
         <Panel
@@ -836,6 +947,8 @@ function Perf({ P }: { P: any }) {
             <p className="at-note">
               ลีด = ลีดซื้อ {n0(cur.phones_sales)} (ไม่นับลีดเช่า {n0(cur.phones_rent)}) · ต้นทุน/ลีด = งบทั้งหมด ÷ ลีดซื้อ · เป้า ≤ {baht(P.targets?.cpl_all)}
             </p>
+          ) : cur.leads_only_total && kind !== 'awn' && kind !== 'follow' ? (
+            <p className="at-note">ช่วงนี้ลีดนับจาก crm ได้เฉพาะยอดรวมทั้งบัญชี ยังไม่แยกรายแคมเปญ</p>
           ) : a.est ? (
             <p className="at-note">
               ลีดของแคมเปญนี้ ≈ แชท × {Math.round((isNum(cur.rate) ? cur.rate : P.rate) * 100)}% (อัตราแชท→ลีดซื้อของช่วงนี้{cur.rate_src ? ' · ' + cur.rate_src : ''})

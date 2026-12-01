@@ -741,3 +741,12 @@ tr.clickable:hover{background:var(--accent-soft)}
 .task.task-ai{border-left:4px solid #7c3aed;background:#faf5ff}
 .board-section-title{font-size:16px;margin:18px 0 10px;display:flex;align-items:center;gap:6px}
 .board-section-title.board-section-ai{color:#5b21b6;border-top:2px solid #e9d5ff;padding-top:14px}
+/* ผลรายแคมเปญ: กลุ่มชิป (กำลังวิ่ง / หยุดแล้ว) */
+.at-chipgrp{margin-bottom:10px}
+.at-chipgrp .at-eyebrow{margin:0 0 5px}
+.at-ctag{font-size:11px;font-weight:500;color:#6b7280;background:var(--surface-2,#f3f4f6);border-radius:999px;padding:0 7px;margin-left:2px}
+.at-ctag.on{color:#047857;background:#d1fae5}
+/* สรุปปิดเดือนก่อน (พับได้) */
+.at-prevmonth>summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;font-size:13.5px}
+.at-prevmonth>summary span{color:#4b5563}
+.at-prevmonth[open]>summary{margin-bottom:12px}

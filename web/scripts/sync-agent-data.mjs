@@ -174,6 +174,27 @@ async function main() {
   if (ads) console.log(`ADS: sync ${await syncReport(supabase, 'ADS', 'ads', ads, { pruneStale: true })} rows`);
   const adsTeam = readJsonIfExists(join(DATA_DIR, 'ads-team.json'));
   if (adsTeam) console.log(`ADS TEAM (artifact): sync ${await syncAdsTeam(supabase, adsTeam)} rows`);
+  // ผลรายแคมเปญจริงจาก Meta (web/scripts/pack-ads-campaigns.mjs) → หน้า ทีม Ads แท็บ "ผลรายแคมเปญ"
+  const adsCampaigns = readJsonIfExists(join(DATA_DIR, 'ads-campaigns.json'));
+  if (adsCampaigns) {
+    const { error } = await supabase.from('agent_reports').upsert(
+      [
+        {
+          id: 'adsteam-campaigns',
+          agent: 'ADS',
+          section: 'adsteam_campaigns',
+          title: 'ผลรายแคมเปญจริงจาก Meta',
+          body: adsCampaigns.updated_at || '',
+          data: { kind: 'adsteam', source: adsCampaigns.source, exported_at: adsCampaigns.updated_at, payload: adsCampaigns },
+          sort_order: 905,
+          updated_at: new Date().toISOString(),
+        },
+      ],
+      { onConflict: 'id' }
+    );
+    if (error) throw error;
+    console.log(`ADS TEAM (Meta campaigns): sync 1 row · ข้อมูลถึง ${adsCampaigns.data_until}`);
+  }
   // ALMANAC เขียนการ์ดของตัวเอง (almanac-*) ลง Supabase ทุกรอบ 19:37 ตั้งแต่ 1 ธ.ค. 2569 → ห้ามซิงก์ almanac.json ทับ
   if (almanac) console.log('ALMANAC: ข้าม (ALMANAC อัปเดตการ์ดเองใน Supabase · almanac.json เป็นสำเนาเก่า)');
   if (tiktok) console.log(`TIKTOK: sync ${await syncReport(supabase, 'TIKTOK', 'tiktok', tiktok)} rows`);
