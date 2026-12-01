@@ -1,4 +1,4 @@
-export type PostStatus = 'DRAFT' | 'REVIEW' | 'APPROVED' | 'PUBLISHED';
+export type PostStatus = 'DRAFT' | 'EDITING' | 'REVIEW' | 'APPROVED' | 'PUBLISHED';
 export type Format = 'ภาพ' | 'วิดีโอ';
 export type Role = 'editor' | 'creative';
 // PPS Content System: Push (Awareness) / Pull (Authority) / Sell (ปิดการขาย) / Event (Test Drive/กิจกรรม)

@@ -210,9 +210,10 @@ tr.clickable:hover{background:var(--accent-soft)}
 .calendar-legend .sw-video{background:var(--danger-soft);border-color:var(--danger)}
 .calendar-legend .sw-image{background:var(--success-soft);border-color:var(--success)}
 
-.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;overflow:auto}
+.kanban{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;overflow:auto}
 .kanban-col{min-width:245px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px}
 .kanban-col.col-draft{border-top:3px solid var(--gray)}
+.kanban-col.col-editing{border-top:3px solid var(--info)}
 .kanban-col.col-pending{border-top:3px solid var(--warning)}
 .kanban-col.col-approved{border-top:3px solid var(--success)}
 .kanban-col.col-published{border-top:3px solid var(--success-dark)}
@@ -465,7 +466,7 @@ tr.clickable:hover{background:var(--accent-soft)}
 
   .topbar{position:static}
   .grid3,.two-col{grid-template-columns:1fr}
-  .kanban{grid-template-columns:repeat(4,82vw);scroll-snap-type:x mandatory;padding-bottom:6px}
+  .kanban{grid-template-columns:repeat(5,82vw);scroll-snap-type:x mandatory;padding-bottom:6px}
   .kanban-col{scroll-snap-align:start;min-width:0}
 }
 

@@ -365,7 +365,7 @@ export default function SusanPage({
                         <div className="spark-hook-meta">{idea.code || ''} {idea.type ? `· ${idea.type}` : ''}</div>
                       </td>
                       <td>{post.channel}</td>
-                      <td>{({ DRAFT: 'ร่าง', REVIEW: 'รออนุมัติ', APPROVED: 'อนุมัติแล้ว', PUBLISHED: 'เผยแพร่แล้ว' } as Record<string, string>)[post.status] || post.status}</td>
+                      <td>{({ DRAFT: 'ร่าง', EDITING: 'ตัดต่อ', REVIEW: 'รออนุมัติ', APPROVED: 'อนุมัติแล้ว', PUBLISHED: 'เผยแพร่แล้ว' } as Record<string, string>)[post.status] || post.status}</td>
                       <td><button className="btn sm" onClick={() => onOpenPost(post)}>เปิด</button></td>
                     </tr>
                   ))}
