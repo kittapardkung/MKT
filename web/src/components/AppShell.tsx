@@ -121,7 +121,6 @@ type PageId =
   | 'timeline'
   | 'calendarPage'
   | 'board'
-  | 'boardAi'
   | 'tablePage'
   | 'library';
 
@@ -136,7 +135,7 @@ const SECTIONS: { id: SectionId; label: string; mobileLabel: string; icon: Lucid
 ];
 
 // หน้าที่ใช้ตัวกรองบน topbar (ค้นหา/ช่วงวันที่/ช่องทาง) — หน้าอื่นบนมือถือซ่อน topbar เพื่อประหยัดพื้นที่
-const FILTER_PAGES: PageId[] = ['calendarPage', 'board', 'boardAi', 'tablePage'];
+const FILTER_PAGES: PageId[] = ['calendarPage', 'board', 'tablePage'];
 
 const NAV_GROUPS: NavGroup[] = [
   {
@@ -185,8 +184,7 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'dashboard', label: 'แดชบอร์ด', short: 'แดชบอร์ด', icon: LayoutDashboard },
       { id: 'timeline', label: 'ไทม์ไลน์การผลิต', short: 'ไทม์ไลน์', icon: ListChecks },
       { id: 'calendarPage', label: 'ปฏิทินคอนเทนต์', short: 'ปฏิทิน', icon: CalendarDays },
-      { id: 'board', label: 'บอร์ดคิวงาน (ทีม)', short: 'คิวงาน', icon: KanbanSquare },
-      { id: 'boardAi', label: 'คิวงาน AI', short: 'คิวงาน AI', icon: Bot },
+      { id: 'board', label: 'บอร์ดคิวงาน', short: 'คิวงาน', icon: KanbanSquare },
       { id: 'tablePage', label: 'ตารางคอนเทนต์', short: 'ตาราง', icon: TableIcon },
       { id: 'library', label: 'คลัง & แท็ก', short: 'คลัง', icon: Library },
     ],
@@ -745,8 +743,7 @@ export default function AppShell() {
             />
           )}
 
-          {page === 'board' && <BoardPage mode="team" posts={filteredPosts} onOpenPost={openPost} />}
-          {page === 'boardAi' && <BoardPage mode="ai" posts={filteredPosts} onOpenPost={openPost} />}
+          {page === 'board' && <BoardPage posts={filteredPosts} onOpenPost={openPost} />}
 
           {page === 'tablePage' && <TablePage posts={filteredPosts} onOpenPost={openPost} />}
 
@@ -1940,22 +1937,26 @@ function CalendarPage({
   );
 }
 
-/* บอร์ดคิวงานแยก 2 ชุด: ทีม (คนทำ) กับ AI (ALMANAC · P-ALM-*) — ใช้ isAiPost ตัวเดียวกับปฏิทิน งานแต่ละชิ้นอยู่บอร์ดเดียวเท่านั้น */
-function BoardPage({ posts, onOpenPost, mode }: { posts: Post[]; onOpenPost: (p: Post) => void; mode: 'team' | 'ai' }) {
-  const ai = mode === 'ai';
-  const mine = posts.filter((p) => isAiPost(p) === ai);
-  const otherCount = posts.length - mine.length;
+/* บอร์ดคิวงานหน้าเดียว แบ่ง 2 ส่วน: งานทีม (คน) กับ งาน AI (ALMANAC · P-ALM-*) — ใช้ isAiPost ตัวเดียวกับปฏิทิน งานแต่ละชิ้นอยู่ส่วนเดียวเท่านั้น */
+function BoardPage({ posts, onOpenPost }: { posts: Post[]; onOpenPost: (p: Post) => void }) {
+  const teamPosts = posts.filter((p) => !isAiPost(p));
+  const aiPosts = posts.filter((p) => isAiPost(p));
   return (
     <>
-      <h1>{ai ? <><span className="ai-badge">AI</span>คิวงาน AI</> : 'บอร์ดคิวงาน (ทีม)'}</h1>
-      <div className="meta" style={{ marginBottom: 12 }}>
-        {ai
-          ? `เฉพาะคลิปที่ AI ทำ (ALMANAC ลงปฏิทินให้) · ${mine.length} ชิ้น · งานทีมอยู่ที่ "บอร์ดคิวงาน (ทีม)" ${otherCount} ชิ้น`
-          : `เฉพาะงานที่ทีมทำ · ${mine.length} ชิ้น · งาน AI แยกไปที่ "คิวงาน AI" ${otherCount} ชิ้น`}
-      </div>
+      <h1>บอร์ดคิวงาน</h1>
+      <h2 className="board-section-title">งานทีม <span className="num">({teamPosts.length})</span></h2>
+      <BoardColumns posts={teamPosts} onOpenPost={onOpenPost} ai={false} />
+      <h2 className="board-section-title board-section-ai"><span className="ai-badge">AI</span>งาน AI · ALMANAC <span className="num">({aiPosts.length})</span></h2>
+      <BoardColumns posts={aiPosts} onOpenPost={onOpenPost} ai />
+    </>
+  );
+}
+
+function BoardColumns({ posts, onOpenPost, ai }: { posts: Post[]; onOpenPost: (p: Post) => void; ai: boolean }) {
+  return (
       <div className="kanban">
         {STATUSES.map((status) => {
-          const items = mine.filter((p) => p.status === status).sort(sortPostDate);
+          const items = posts.filter((p) => p.status === status).sort(sortPostDate);
           return (
             <div className={`kanban-col col-${statusClass(status)}`} key={status}>
               <div className="kanban-title">{statusLabel(status)} <span className="num">({items.length})</span></div>
@@ -1978,7 +1979,6 @@ function BoardPage({ posts, onOpenPost, mode }: { posts: Post[]; onOpenPost: (p:
           );
         })}
       </div>
-    </>
   );
 }
 
