@@ -7,6 +7,8 @@
  */
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { fetchAdsTeam } from '@/lib/data-client';
+import { ReportCard } from '@/components/AgentReportPage';
+import type { AgentReport, Lead } from '@/lib/types';
 
 type Bundle = Awaited<ReturnType<typeof fetchAdsTeam>>;
 
@@ -400,7 +402,18 @@ const TABS: [string, string][] = [
   ['log', 'บันทึก'],
 ];
 
-export default function AdsTeamPage({ initial }: { initial?: Bundle } = {}) {
+// การ์ดบทวิเคราะห์ 45 วันของ Alex/Beary (data/agent-sync/ads.json) — รวมเข้ามาในหน้านี้แทนหน้า "การ์ดสรุปโฆษณา" เดิม
+// ส่วนที่ซ้ำกับข้อมูลจาก Artifact เลือกแสดงแบบเดียว: daily_spend ไม่แสดง (ใช้กราฟรายวันของ Artifact ที่แยกซื้อ/เช่า)
+type Cards = Record<string, AgentReport | undefined>;
+function Card45({ c, leads }: { c?: AgentReport; leads: Lead[] }) {
+  return c ? <ReportCard report={c} leads={leads} /> : null;
+}
+
+export default function AdsTeamPage({ initial, reports = [], leads = [] }: { initial?: Bundle; reports?: AgentReport[]; leads?: Lead[] } = {}) {
+  const cards: Cards = useMemo(
+    () => Object.fromEntries(reports.filter((r) => r.agent === 'ADS' && !r.id.startsWith('adsteam-')).map((r) => [r.section, r])),
+    [reports]
+  );
   const [bundle, setBundle] = useState<Bundle | null>(initial || null);
   const [err, setErr] = useState<string | null>(null);
   const [tab, setTab] = useState(() => {
@@ -468,10 +481,10 @@ export default function AdsTeamPage({ initial }: { initial?: Bundle } = {}) {
       </nav>
 
       <section className="at-sec">
-        {tab === 'overview' && <Overview R={R} PROPS={PROPS} go={pick} />}
+        {tab === 'overview' && <Overview R={R} PROPS={PROPS} go={pick} cards={cards} leads={leads} />}
         {tab === 'perf' && <Perf P={P} />}
-        {tab === 'alex' && <AlexTab R={R} />}
-        {tab === 'beary' && <BearyTab R={R} PROPS={PROPS} />}
+        {tab === 'alex' && <AlexTab R={R} cards={cards} leads={leads} />}
+        {tab === 'beary' && <BearyTab R={R} PROPS={PROPS} cards={cards} leads={leads} />}
         {tab === 'susan' && <SusanTab R={R} IDEAS={IDEAS} />}
         {tab === 'learn' && <LearnTab R={R} />}
         {tab === 'log' && <LogTab LOG={LOG} />}
@@ -538,7 +551,7 @@ function GoalStrip({ R }: { R: any }) {
 }
 
 /* ---------------- ภาพรวม ---------------- */
-function Overview({ R, PROPS, go }: { R: any; PROPS: any[]; go: (k: string) => void }) {
+function Overview({ R, PROPS, go, cards, leads }: { R: any; PROPS: any[]; go: (k: string) => void; cards: Cards; leads: Lead[] }) {
   const m = R.mtd || {},
     a1 = R.agent1 || {},
     g = R.goal || {};
@@ -569,6 +582,9 @@ function Overview({ R, PROPS, go }: { R: any; PROPS: any[]; go: (k: string) => v
         <Kpi l="ข้อเสนอรออนุมัติ" v={String(PROPS.filter((p) => p.status === 'pending').length)} />
       </div>
       {m.note_today && <p className="at-snote">{m.note_today}</p>}
+      <Card45 c={cards.alex} leads={leads} />
+      <Card45 c={cards.findings} leads={leads} />
+      <Card45 c={cards.pan_todo} leads={leads} />
 
       <Panel
         title="งบรายวัน vs ลีดที่ได้"
@@ -621,39 +637,32 @@ function Overview({ R, PROPS, go }: { R: any; PROPS: any[]; go: (k: string) => v
         </details>
       </Panel>
 
-      <div className="at-two">
-        <Panel>
-          <Agent code="AL" name="สิ่งที่ Alex พบ" />
-          <p className="at-p">{a1.headline}</p>
-          <p className="at-note">{a1.summary}</p>
-          {a1.rate_note && <p className="at-note">อัตราแชท→ลีด: {a1.rate_note}</p>}
-        </Panel>
-        <Panel>
-          <Agent code="BE" name="Beary · รอปันอนุมัติ" />
-          {pend.length ? (
-            <ul className="at-list">
-              {pend.map((p) => (
-                <li key={p.id}>
-                  <Pill tone="warn">{p.kind === 'budget' ? 'งบ' : p.kind === 'pause' ? 'หยุด' : p.kind}</Pill>
-                  <div>
-                    {p.target_name}
-                    <div className="at-meta">{p.to_value}</div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="at-note">ไม่มีรายการค้าง</p>
-          )}
-          <button className="btn" style={{ marginTop: 10 }} onClick={() => go('beary')}>
-            ไปหน้าข้อเสนอ
-          </button>
-        </Panel>
-      </div>
+      <Panel>
+        <Agent code="BE" name="Beary · คิวอนุมัติใน Artifact" />
+        {pend.length ? (
+          <ul className="at-list">
+            {pend.map((p) => (
+              <li key={p.id}>
+                <Pill tone="warn">{p.kind === 'budget' ? 'งบ' : p.kind === 'pause' ? 'หยุด' : p.kind}</Pill>
+                <div>
+                  {p.target_name}
+                  <div className="at-meta">{p.to_value}</div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="at-note">ไม่มีรายการค้าง</p>
+        )}
+        <button className="btn" style={{ marginTop: 10 }} onClick={() => go('beary')}>
+          ไปหน้าข้อเสนอ
+        </button>
+      </Panel>
 
       {R.team_run && (
         <Panel title={`รอบทำงานล่าสุดของทีม (${R.team_run.date || ''})`}>
-          <AnyView v={R.team_run} />
+          {/* pan_todo แสดงแล้วในการ์ด "สิ่งที่ปันต้องทำ" (ใหม่กว่า) จึงไม่แสดงซ้ำ */}
+          <AnyView v={Object.fromEntries(Object.entries(R.team_run).filter(([k]) => k !== 'pan_todo'))} />
         </Panel>
       )}
       {R.external && (
@@ -940,9 +949,8 @@ const STATE: Record<string, [string, string]> = {
   dead: ['ไม่ถูกส่ง 7 วัน', 'mute'],
   watch: ['เฝ้าดู', 'warn'],
 };
-function AlexTab({ R }: { R: any }) {
+function AlexTab({ R, cards, leads }: { R: any; cards: Cards; leads: Lead[] }) {
   const a = R.agent1 || {};
-  const tone: Record<string, string> = { good: C.good, bad: C.bad, warn: C.warn };
   const pickList = (title: string, arr: any[]) => (
     <Panel title={title}>
       <ul className="at-list">
@@ -967,107 +975,21 @@ function AlexTab({ R }: { R: any }) {
         <p>{a.summary}</p>
         {a.rate_note && <p className="at-note">อัตราแชท→ลีด {isNum(a.rate) ? (a.rate * 100).toFixed(0) + '%' : ''}: {a.rate_note}</p>}
       </Panel>
-      <div className="at-two">
-        {pickList('ชิ้นงานที่ดีที่สุด', a.best)}
-        {pickList('ชิ้นงานที่แย่ที่สุด', a.worst)}
-      </div>
-      {a.content_insights?.length > 0 && (
-        <Panel title="วิเคราะห์คอนเทนต์">
-          <div className="at-insights">
-            {a.content_insights.map((i: any, k: number) => (
-              <div key={k} className="at-insight" style={{ borderColor: tone[i.tone] || C.mute }}>
-                <h3>{i.title}</h3>
-                <p>{i.body}</p>
-              </div>
-            ))}
-          </div>
-        </Panel>
-      )}
-      <Panel title="แคมเปญ › ชิ้นงาน (ล่าสุด)">
-        <div className="at-gradekey">
-          {(
-            [
-              ['A', 'ดีมาก'],
-              ['B', 'ผ่านเป้า'],
-              ['C', 'เฝ้าระวัง'],
-              ['D', 'แย่'],
-              ['X', 'งบภาพลักษณ์'],
-              ['N', 'ข้อมูลน้อย'],
-            ] as const
-          ).map(([g, l]) => (
-            <span key={g}>
-              <Grade g={g} /> {l}
-            </span>
-          ))}
+      {/* ชิ้นดี/แย่ · วิเคราะห์คอนเทนต์ · แคมเปญ›ชิ้นงาน ใช้ชุด 45 วันของ ads.json (ใหม่กว่าและละเอียดกว่า) แทนของ Artifact */}
+      <Card45 c={cards.alex_notes} leads={leads} />
+      <Card45 c={cards.summary} leads={leads} />
+      <Card45 c={cards.creatives} leads={leads} />
+      <Card45 c={cards.drilldown} leads={leads} />
+      {!cards.alex_notes && (
+        <div className="at-two">
+          {pickList('ชิ้นงานที่ดีที่สุด', a.best)}
+          {pickList('ชิ้นงานที่แย่ที่สุด', a.worst)}
         </div>
-        {(R.campaigns || []).map((c: any, i: number) => (
-          <details key={i} className="at-camp">
-            <summary>
-              <Grade g={c.grade} />
-              <span className="nm">
-                {String(c.campaign || c.name || '').replace('SKB : ', '')}
-                <span className="st">{[c.role, c.status].filter(Boolean).join(' · ')}</span>
-              </span>
-              <span className="fig">
-                {baht(c.spend)}
-                <br />
-                {n0(c.chats ?? c.results)} แชท{isNum(c.cost_per_chat) ? ` · ${baht(c.cost_per_chat)}/แชท` : ''}
-              </span>
-            </summary>
-            <div className="at-camp-body">
-              <div className="at-crumb">
-                {c.grade && <Row l="เกรด" v={c.grade} />}
-                <Row l="งบ/วัน" v={baht(c.daily_budget)} />
-                <Row l="ต้นทุน/ลีด (ประมาณ)" v={baht(c.est_cpl)} />
-                {c.funnel?.period && <Row l="ช่วง" v={c.funnel.period} />}
-                {c.funnel?.note && <Row l="รายชิ้น" v={c.funnel.note} />}
-              </div>
-              {Array.isArray(c.ads) && c.ads.length > 0 && (
-                <div className="at-tbl">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>ชิ้นงาน</th>
-                        <th className="r">งบ</th>
-                        <th className="r">แชท</th>
-                        <th className="r">คลิก</th>
-                        <th className="r">CTR</th>
-                        <th className="r">ต้นทุน/แชท</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {c.ads.map((ad: any, j: number) => (
-                        <tr key={j}>
-                          <td className="w">{ad.ad || ad.name}</td>
-                          <td className="r">{baht(ad.spend)}</td>
-                          <td className="r">{n0(ad.chats ?? ad.results)}</td>
-                          <td className="r">{n0(ad.clicks)}</td>
-                          <td className="r">{isNum(ad.ctr) ? ad.ctr + '%' : '–'}</td>
-                          <td className="r">{isNum(ad.spend) && ad.chats ? baht(ad.spend / ad.chats) : '–'}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-              {Array.isArray(c.adsets) && <AnyView v={c.adsets} />}
-              {c.funnel && (
-                <details className="at-more-inline">
-                  <summary>ช่องทางขาย (funnel) ทั้งหมด</summary>
-                  <AnyView v={c.funnel} />
-                </details>
-              )}
-            </div>
-          </details>
-        ))}
-        {R.zero_active?.length > 0 && (
-          <p className="at-note">
-            เปิดอยู่แต่ไม่ใช้งบ: {R.zero_active.map((z: any) => String(z.name).replace('SKB : ', '') + ` (${baht(z.daily_budget)}/วัน)`).join(' · ')}
-          </p>
-        )}
-      </Panel>
+      )}
+      {a.content_insights?.length > 0 && <MoreBox title="บันทึกวิเคราะห์คอนเทนต์ของ Alex (ใน Artifact · ชุดเก่า)" v={a.content_insights} />}
+      {!cards.drilldown && R.campaigns?.length > 0 && <MoreBox title="แคมเปญ › ชิ้นงาน (จาก Artifact)" v={R.campaigns} />}
       {a.awareness?.items?.length > 0 && (
-        <Panel title={`AWN & Follow · ยอดเห็น 7 วัน (${a.awareness.days?.[0]} – ${a.awareness.days?.[a.awareness.days.length - 1]})`}>
+        <Panel title={`AWN & Follow · ข้อมูลเก่าจาก Artifact · ยอดเห็น 7 วัน (${a.awareness.days?.[0]} – ${a.awareness.days?.[a.awareness.days.length - 1]})`}>
           <p className="at-note">{a.awareness.rule}</p>
           <div className="at-tbl">
             <table>
@@ -1142,7 +1064,7 @@ const KNOWN_PROP = new Set([
   'id', 'agent', 'kind', 'level', 'target_id', 'target_name', 'campaign_name', 'adset_name', 'from_value', 'to_value', 'reason', 'impact', 'apply_note', 'status',
   'created', 'decided_at', 'applied_at', 'for_date', 'priority', 'baseline', 'expected', 'verdict', 'verdict_note', 'early_check', 'review_3d_at', 'review_7d_at', 'lesson_ids', 'caution',
 ]);
-function BearyTab({ R, PROPS }: { R: any; PROPS: any[] }) {
+function BearyTab({ R, PROPS, cards, leads }: { R: any; PROPS: any[]; cards: Cards; leads: Lead[] }) {
   const a = R.agent2 || {};
   const [f, setF] = useState('pending');
   const [q, setQ] = useState('');
@@ -1157,6 +1079,7 @@ function BearyTab({ R, PROPS }: { R: any; PROPS: any[] }) {
         <h2>{a.headline}</h2>
         <p>{a.summary}</p>
       </Panel>
+      <Card45 c={cards.beary} leads={leads} />
       {a.scenarios?.length > 0 && (
         <Panel title="ถ้าเลือกแนวทางนี้ สิ้นเดือนจะเป็นอย่างไร">
           <div className="at-scen">
@@ -1177,7 +1100,7 @@ function BearyTab({ R, PROPS }: { R: any; PROPS: any[] }) {
         </Panel>
       )}
       <Panel
-        title={`ข้อเสนอของ Beary (${PROPS.length})`}
+        title={`คิวอนุมัติใน Artifact (${PROPS.length})`}
         right={
           <div className="at-filters">
             {(
