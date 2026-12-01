@@ -197,7 +197,9 @@ async function main() {
   }
   // ALMANAC เขียนการ์ดของตัวเอง (almanac-*) ลง Supabase ทุกรอบ 19:37 ตั้งแต่ 1 ธ.ค. 2569 → ห้ามซิงก์ almanac.json ทับ
   if (almanac) console.log('ALMANAC: ข้าม (ALMANAC อัปเดตการ์ดเองใน Supabase · almanac.json เป็นสำเนาเก่า)');
-  if (tiktok) console.log(`TIKTOK: sync ${await syncReport(supabase, 'TIKTOK', 'tiktok', tiktok)} rows`);
+  // TIKTOK: ตั้งแต่ 1 ธ.ค. 2569 แต่ละทีมแก้การ์ดของตัวเองตรงในแอป (X11 · E130 · S41) — edit = pipeline/บรีฟ/แดชบอร์ด · Susan = ลำดับคลิป/รายงาน/สิ่งที่รอปัน
+  // → ห้ามซิงก์ tiktok.json ทับ (เดิม push ไฟล์ใดก็ได้ใน data/agent-sync ทำให้การ์ด TIKTOK ทั้งหน้าถูกเขียนกลับเป็นของเก่า)
+  if (tiktok) console.log('TIKTOK: ข้าม (ทีมอัปเดตการ์ดเองใน Supabase · tiktok.json เป็นสำเนาเก่า)');
 
   // การ์ดที่ปันสั่งลบ (data/agent-sync/removed-cards.json)
   const removed = readJsonIfExists(join(DATA_DIR, 'removed-cards.json'));
