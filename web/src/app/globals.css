@@ -596,7 +596,8 @@ tr.clickable:hover{background:var(--accent-soft)}
 .mix-swatch-target{background:#111827;width:2px;height:12px}
 
 /* ===== ทีม Ads · ฉบับเต็ม (AdsTeamPage) — prefix at- ===== */
-.at-wrap{display:grid;gap:14px;max-width:980px}
+.at-wrap{display:grid;gap:14px;width:100%;min-width:0}
+.at-wrap>*{min-width:0}
 .at-sec{display:grid;gap:14px}
 .at-panel{display:grid;gap:10px;min-width:0}
 .at-panel h2{font-size:16px;margin:0}
@@ -625,13 +626,23 @@ tr.clickable:hover{background:var(--accent-soft)}
 .at-bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
 .at-bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#111827;opacity:.5}
 .at-verdict{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:10px;margin:0;font-size:13.5px;color:#374151}
-.at-tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto}
-.at-tabs button{font:inherit;font-size:14px;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:8px 10px 9px;cursor:pointer;white-space:nowrap}
-.at-tabs button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent);font-weight:700}
-.at-count{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;line-height:18px;text-align:center;margin-left:4px}
-.at-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.at-kpis.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.at-tabs{position:sticky;top:78px;z-index:5;display:flex;gap:6px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(15,23,42,.06);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.at-tabs::-webkit-scrollbar{display:none}
+.at-tabs button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-size:14.5px;font-weight:600;background:transparent;border:0;border-radius:10px;color:#4b5563;padding:10px 14px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+.at-tabs button:hover{background:var(--gray-soft);color:var(--text)}
+.at-tabs button[aria-selected="true"]{background:var(--navy);color:#fff;box-shadow:0 2px 8px rgba(15,23,42,.25)}
+.at-tabs button[aria-selected="true"] svg{color:var(--primary)}
+.at-tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.at-tabs .sm{display:none}
+@media (max-width:900px){.at-tabs .lg{display:none}.at-tabs .sm{display:inline}.at-tabs button{padding:9px 12px;font-size:14px}}
+.at-count{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--danger);color:#fff;font-size:11.5px;font-weight:700;line-height:20px;text-align:center}
+.at-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.at-kpis.three{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 @media (max-width:640px){.at-kpis,.at-kpis.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.at-sec{min-width:0}.at-sec>*{min-width:0}
+@media (min-width:1400px){.at-icpgrid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
+.at-wrap .report-card{min-width:0;overflow:hidden}
+.at-wrap .report-table-wrap{overflow-x:auto}
 .at-kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
 .at-kpi p{margin:0}.at-kpi .l{font-size:12.5px;color:var(--muted)}
 .at-kpi .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -726,3 +737,4 @@ tr.clickable:hover{background:var(--accent-soft)}
 .at-more>summary,.at-more-inline>summary{cursor:pointer;font-weight:700;font-size:14px}
 .at-more-inline>summary{font-weight:600;font-size:12.5px;color:var(--accent)}
 @media (max-width:560px){.at-dl-row,.at-crow{grid-template-columns:1fr;gap:0}.at-log .e{grid-template-columns:1fr;gap:2px}.at-sc{grid-template-columns:1fr}.at-brow{grid-template-columns:80px 1fr auto}.at-scen .s{grid-template-columns:1fr}.at-scen .n{text-align:left}}
+@media (max-width:980px){.at-tabs{top:8px}}

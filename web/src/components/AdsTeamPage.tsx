@@ -5,9 +5,10 @@
  * (Alex · Beary · Susan ฝ่ายวัดผล) ข้อมูลมาจาก data/agent-sync/ads-team.json → agent_reports (id adsteam-*)
  * โครงข้อมูลใน Artifact เปลี่ยนได้ตลอด จึงเขียนให้ทนทาน: ช่องไหนไม่มีก็ข้าม และส่วนที่ไม่รู้จักแสดงแบบทั่วไป (AnyView)
  */
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { fetchAdsTeam } from '@/lib/data-client';
 import { ReportCard } from '@/components/AgentReportPage';
+import { ChartColumn, ChartLine, GraduationCap, LayoutDashboard, Lightbulb, ScrollText, Wallet, type LucideIcon } from 'lucide-react';
 import type { AgentReport, Lead } from '@/lib/types';
 
 type Bundle = Awaited<ReturnType<typeof fetchAdsTeam>>;
@@ -276,7 +277,17 @@ function ComboChart({
   rightAxis?: boolean;
 }) {
   const [hover, setHover] = useState<number | null>(null);
-  const W = 720,
+  // วัดความกว้างจริงของกล่อง แล้ววาดกราฟตามนั้น (ตัวหนังสือในกราฟไม่ยืด/บีบตามจอ)
+  const box = useRef<HTMLDivElement>(null);
+  const [bw0, setBw0] = useState(720);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setBw0(Math.max(280, Math.round(e.contentRect.width))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const W = bw0,
     H = height,
     pl = 46,
     pr = rightAxis && lines.length ? 40 : 10,
@@ -293,11 +304,11 @@ function ComboChart({
   const lmax = Math.max(1, ...lines.flatMap((l) => l.values.filter(isNum)));
   const y = (v: number, m: number) => pt + (H - pt - pb) * (1 - v / m);
   const ticks = [0, 0.5, 1];
-  const step = Math.ceil(n / 10);
+  const step = Math.ceil(n / Math.max(4, Math.floor(W / 70)));
   const bw = Math.min(34, (cw * 0.7) / (stacked ? 1 : Math.max(1, bars.length)));
   return (
-    <div className="at-chart" onMouseLeave={() => setHover(null)}>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ width: '100%', height: H }} role="img">
+    <div className="at-chart" ref={box} onMouseLeave={() => setHover(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: H, display: 'block' }} role="img">
         {ticks.map((t) => (
           <g key={t}>
             <line x1={pl} x2={W - pr} y1={y(bmax * t, bmax)} y2={y(bmax * t, bmax)} stroke="#e5e7eb" />
@@ -392,14 +403,14 @@ function Spark({ vals, color }: { vals: number[]; color: string }) {
 }
 
 /* ================= TABS ================= */
-const TABS: [string, string][] = [
-  ['overview', 'ภาพรวม'],
-  ['perf', 'ผลรายแคมเปญ'],
-  ['alex', 'Alex · วิเคราะห์'],
-  ['beary', 'Beary · งบ & ข้อเสนอ'],
-  ['susan', 'Susan · ไอเดีย & กลุ่มเป้าหมาย'],
-  ['learn', 'เรียนรู้'],
-  ['log', 'บันทึก'],
+const TABS: [string, string, LucideIcon, string][] = [
+  ['overview', 'ภาพรวม', LayoutDashboard, 'ภาพรวม'],
+  ['perf', 'ผลรายแคมเปญ', ChartColumn, 'แคมเปญ'],
+  ['alex', 'Alex · วิเคราะห์', ChartLine, 'Alex'],
+  ['beary', 'Beary · งบ & ข้อเสนอ', Wallet, 'Beary'],
+  ['susan', 'Susan · ไอเดีย & กลุ่มเป้าหมาย', Lightbulb, 'Susan'],
+  ['learn', 'เรียนรู้', GraduationCap, 'เรียนรู้'],
+  ['log', 'บันทึก', ScrollText, 'บันทึก'],
 ];
 
 // การ์ดบทวิเคราะห์ 45 วันของ Alex/Beary (data/agent-sync/ads.json) — รวมเข้ามาในหน้านี้แทนหน้า "การ์ดสรุปโฆษณา" เดิม
@@ -472,9 +483,11 @@ export default function AdsTeamPage({ initial, reports = [], leads = [] }: { ini
       <GoalStrip R={R} />
 
       <nav className="at-tabs" role="tablist">
-        {TABS.map(([k, l]) => (
-          <button key={k} role="tab" aria-selected={tab === k} onClick={() => pick(k)}>
-            {l}
+        {TABS.map(([k, l, Icon, short]) => (
+          <button key={k} role="tab" aria-label={l} aria-selected={tab === k} onClick={() => pick(k)}>
+            <Icon size={17} strokeWidth={2.2} aria-hidden="true" />
+            <span className="lg">{l}</span>
+            <span className="sm">{short}</span>
             {k === 'beary' && pending > 0 && <span className="at-count">{pending}</span>}
           </button>
         ))}
