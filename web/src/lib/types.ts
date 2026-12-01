@@ -31,7 +31,7 @@ export type Tag = {
   active: boolean;
 };
 
-export type IdeaInterest = 'pending' | 'interested' | 'not_interested';
+export type IdeaInterest = 'pending' | 'interested' | 'not_interested' | 'archived'; // archived = เก็บถาวร (ไม่ลบ) ซูซานคัดออก 1 ธ.ค. 2569
 
 export type Idea = {
   id: string;
