@@ -178,6 +178,15 @@ async function main() {
   if (almanac) console.log('ALMANAC: ข้าม (ALMANAC อัปเดตการ์ดเองใน Supabase · almanac.json เป็นสำเนาเก่า)');
   if (tiktok) console.log(`TIKTOK: sync ${await syncReport(supabase, 'TIKTOK', 'tiktok', tiktok)} rows`);
 
+  // การ์ดที่ปันสั่งลบ (data/agent-sync/removed-cards.json)
+  const removed = readJsonIfExists(join(DATA_DIR, 'removed-cards.json'));
+  const removeIds = (removed?.ids || []).map((x) => (typeof x === 'string' ? x : x.id)).filter(Boolean);
+  if (removeIds.length) {
+    const { error } = await supabase.from('agent_reports').delete().in('id', removeIds);
+    if (error) throw error;
+    console.log(`ลบการ์ดที่สั่งลบ: ${removeIds.join(', ')}`);
+  }
+
   if (!scout && !susan && !ads && !almanac && !tiktok) {
     console.log('ไม่พบไฟล์ agent-sync ใดๆ ใน data/agent-sync/ — ไม่มีอะไรให้ sync');
   }
