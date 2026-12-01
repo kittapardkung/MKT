@@ -462,21 +462,32 @@ const CSS = `
 ${SPRITE_KF}
 .st-legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12.5px;color:var(--muted);padding:10px 16px;border-top:1px solid var(--line);background:var(--bg)}
 .st-legend b{color:var(--navy)}
-.st-depts{display:grid;gap:14px}
-.st-dept-head{display:flex;align-items:baseline;gap:8px;margin:0 0 8px}
-.st-dept-head h3{margin:0;font-size:15px;color:var(--navy)}
-.st-dept-head span{font-size:12px;color:var(--muted)}
-.st-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.st-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface)}
-.st-card-upd{margin-top:8px;font-size:11.5px;color:var(--muted,#6b7280)}
+.st-depts{display:grid;gap:8px;width:100%}
+.st-row{border:1px solid var(--line);border-radius:12px;background:var(--surface);border-left:5px solid #cbd5e1}
+.st-row-waiting{border-left-color:#f59e0b}
+.st-row-blocked{border-left-color:#dc2626}
+.st-row-working{border-left-color:#0ea5e9}
+.st-row-done{border-left-color:#22c55e}
+.st-row > summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:40px 130px auto 1fr auto;align-items:center;gap:12px;padding:10px 14px}
+.st-row > summary::-webkit-details-marker{display:none}
+.st-row > summary img{width:34px;height:44px;object-fit:contain}
+.st-row-name{font-weight:800;font-size:16px;color:var(--navy);display:flex;flex-direction:column;line-height:1.2}
+.st-row-name small{font-weight:500;font-size:12px;color:var(--muted)}
+.st-row-value{font-size:17px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.st-row-at{font-size:12px;color:var(--muted);white-space:nowrap}
+.st-row-more{padding:0 14px 12px 66px;font-size:14px;color:var(--muted);display:grid;gap:4px}
+.st-row-note{color:var(--text)}
+.st-row-hint{font-size:12px;color:var(--muted)}
+.st-ask{border:2px solid #f59e0b;background:#fffbeb;border-radius:14px;padding:14px 18px}
+.st-ask-head{font-size:18px;font-weight:800;color:#92400e;margin-bottom:6px}
+.st-ask ol{margin:0;padding-left:22px;display:grid;gap:6px;font-size:16px;color:#1f2937}
+@media(max-width:760px){
+  .st-row > summary{grid-template-columns:34px 1fr auto;row-gap:4px}
+  .st-row-value{grid-column:1 / 4;white-space:normal;font-size:16px}
+  .st-row-at{grid-column:1 / 4}
+  .st-row-more{padding-left:14px}
+}
 .st-card-stale{color:#b45309;font-weight:600}
-.st-card-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.st-card-head img,.st-card-head svg{width:40px;height:52px;object-fit:contain;flex:none}
-.st-card-head .st-card-id{flex:1;min-width:0}
-.st-card-name{font-weight:800;color:var(--navy)}
-.st-card-role{font-size:11.5px;color:var(--muted)}
-.st-card-value{font-size:16px;font-weight:700;color:var(--navy)}
-.st-card-note{font-size:13px;color:var(--muted);margin-top:4px}
 .st-pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
 .st-pill-working{background:var(--info-soft);color:#0369a1}
 .st-pill-waiting{background:var(--warning-soft);color:#b45309}
@@ -594,9 +605,29 @@ export default function StudioPage({ reports }: { reports: AgentReport[] }) {
   const isStale = (at?: string) => !!at && !!newest && new Date(newest).getTime() - new Date(at).getTime() > 2 * 86400000;
   const q: [string, string, string] = [get('queue_todo').value, get('queue_doing').value, get('queue_done').value];
 
+  // งานที่รอปัน: รายการ pan_todo ของทีม Ads + การ์ดปัน + ทุกตัวที่สถานะ รอ/ติด — แสดงบนสุด
+  const panAsks: { who: string; text: string }[] = [
+    ...todos.map((t) => ({ who: 'Ads', text: short(t, 120) })),
+    ...(!todos.length && panStudio.note ? [{ who: 'ปัน', text: short(`${panStudio.value} · ${panStudio.note}`, 140) }] : []),
+    ...(['edit', 'beary', 'susan', 'almanac', 'scout', 'alex'] as const)
+      .map((k) => byActor[k])
+      .filter((i) => i && (i.state === 'waiting' || i.state === 'blocked'))
+      .map((i) => ({ who: i.label, text: short(i.value, 120) })),
+  ];
+
   return (
     <div className="st-wrap">
       <style>{CSS}</style>
+      {panAsks.length > 0 && (
+        <div className="st-ask">
+          <div className="st-ask-head">รอปันตัดสินใจ ({panAsks.length})</div>
+          <ol>
+            {panAsks.map((t, k) => (
+              <li key={k}><b>{t.who}</b> {t.text}</li>
+            ))}
+          </ol>
+        </div>
+      )}
       <div className="st-stage">
         <div className="st-scroll">
           <Scene {...(byActor as Record<'pan' | 'scout' | 'susan' | 'edit' | 'alex' | 'beary' | 'almanac', StudioItem>)} q={q} />
@@ -610,39 +641,29 @@ export default function StudioPage({ reports }: { reports: AgentReport[] }) {
       </div>
 
       <div className="st-depts">
-        {DEPTS.map((d) => (
-          <section key={d.title}>
-            <div className="st-dept-head">
-              <h3>{d.title}</h3>
-              <span>{d.sub}</span>
-            </div>
-            <div className="st-cards">
-              {d.members.map((key) => {
-                const item = byActor[key];
-                const st = STATE_LABEL[item.state || 'idle'] || STATE_LABEL.idle;
-                return (
-                  <div className="st-card" key={key}>
-                    <div className="st-card-head">
-                      <Avatar actor={key} />
-                      <div className="st-card-id">
-                        <div className="st-card-name">{item.label}</div>
-                        <div className="st-card-role">{ROLES[key]}</div>
-                      </div>
-                      <span className={`st-pill ${st.cls}`}>{st.text}</span>
-                    </div>
-                    <div className="st-card-value">{item.value}</div>
-                    {item.note && <div className="st-card-note">{item.note}</div>}
-                    {item.at && (
-                      <div className={`st-card-upd${isStale(item.at) ? ' st-card-stale' : ''}`}>
-                        {isStale(item.at) ? '⚠ ข้อมูลเก่า · ' : ''}อัปเดต {displayDateTime(item.at)}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        ))}
+        {DEPTS.flatMap((d) => d.members.map((key) => ({ key, dept: d.title }))).map(({ key, dept }) => {
+          const item = byActor[key];
+          const st = STATE_LABEL[item.state || 'idle'] || STATE_LABEL.idle;
+          const stale = isStale(item.at);
+          return (
+            <details className={`st-row st-row-${item.state || 'idle'}`} key={key}>
+              <summary>
+                <Avatar actor={key} />
+                <span className="st-row-name">{item.label}<small>{dept}</small></span>
+                <span className={`st-pill ${st.cls}`}>{st.text}</span>
+                <span className="st-row-value">{item.value}</span>
+                <span className={`st-row-at${stale ? ' st-card-stale' : ''}`}>
+                  {item.at ? `${stale ? '⚠ เก่า · ' : ''}${displayDateTime(item.at)}` : ''}
+                </span>
+              </summary>
+              <div className="st-row-more">
+                <div>{ROLES[key]}</div>
+                {item.note && <div className="st-row-note">{item.note}</div>}
+              </div>
+            </details>
+          );
+        })}
+        <div className="st-row-hint">กดที่แถวเพื่อดูรายละเอียด</div>
       </div>
 
       <div className="st-meta">
