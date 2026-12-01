@@ -20,7 +20,7 @@ create table posts (
   channel       text default 'Facebook', -- คั่นด้วยจุลภาคได้ เช่น "Facebook, TikTok"
   title         text not null,
   format        text not null default 'ภาพ' check (format in ('ภาพ','วิดีโอ')),
-  status        text not null default 'DRAFT' check (status in ('DRAFT','REVIEW','APPROVED','PUBLISHED')),
+  status        text not null default 'DRAFT' check (status in ('DRAFT','EDITING','REVIEW','APPROVED','PUBLISHED')),
   owner         text,
   caption       text default '',
   tags          text default '', -- คั่นด้วยจุลภาค อ้างอิงชื่อจาก tags.tag

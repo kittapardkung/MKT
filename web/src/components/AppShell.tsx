@@ -56,6 +56,7 @@ import AdsTeamPage from '@/components/AdsTeamPage';
 
 const STATUS_LABELS: Record<PostStatus, string> = {
   DRAFT: 'ร่าง',
+  EDITING: 'ตัดต่อ',
   REVIEW: 'รออนุมัติ',
   APPROVED: 'อนุมัติแล้ว',
   PUBLISHED: 'เผยแพร่แล้ว',
@@ -66,6 +67,7 @@ function statusLabel(status: string) {
 }
 
 function statusClass(status: string) {
+  if (status === 'EDITING') return 'editing';
   if (status === 'REVIEW') return 'pending';
   if (status === 'APPROVED') return 'approved';
   if (status === 'PUBLISHED') return 'published';
@@ -73,6 +75,7 @@ function statusClass(status: string) {
 }
 
 function statusDotColor(status: string) {
+  if (status === 'EDITING') return '#38bdf8';
   if (status === 'REVIEW') return '#f59e0b';
   if (status === 'APPROVED') return '#22c55e';
   if (status === 'PUBLISHED') return '#16a34a';
@@ -96,7 +99,8 @@ function formatChipClass(format: string) {
 /* คอนเทนต์ที่ AI ทำ (ALMANAC ลงปฏิทินให้ · id P-ALM-<brief_id> · tags ALMANAC / เสียงAI) → สีม่วงแยกจากงานทีม */
 function isAiPost(p: Pick<Post, 'id' | 'owner' | 'tags'>) {
   const tags = (p.tags || '').toUpperCase();
-  return p.owner === 'ALMANAC' || (p.id || '').startsWith('P-ALM-') || tags.includes('ALMANAC') || tags.includes('เสียงAI'.toUpperCase());
+  // งานAI = ร่าง/งานตัดต่อของทีม AI (Susan → edit) ก่อนถึงมือ ALMANAC
+  return p.owner === 'ALMANAC' || (p.id || '').startsWith('P-ALM-') || (p.id || '').startsWith('P-SUS-') || tags.includes('ALMANAC') || tags.includes('เสียงAI'.toUpperCase()) || tags.includes('งานAI'.toUpperCase());
 }
 
 function postChipClass(p: Post) {
@@ -200,7 +204,7 @@ const PAGE_SECTION: Record<PageId, SectionId> = NAV_GROUPS.reduce((acc, g) => {
 }, {} as Record<PageId, SectionId>);
 
 const CHANNELS = ['Facebook', 'Instagram', 'TikTok', 'LINE OA', 'YouTube'];
-const STATUSES: PostStatus[] = ['DRAFT', 'REVIEW', 'APPROVED', 'PUBLISHED'];
+const STATUSES: PostStatus[] = ['DRAFT', 'EDITING', 'REVIEW', 'APPROVED', 'PUBLISHED'];
 
 type PostForm = {
   id: string;
@@ -855,7 +859,7 @@ function MonthlyStatusChart({ posts }: { posts: Post[] }) {
       list.push({
         key: monthKey(d),
         label: `${MONTHS_TH_SHORT[d.getMonth()]} ${String(d.getFullYear() + 543).slice(-2)}`,
-        counts: { DRAFT: 0, REVIEW: 0, APPROVED: 0, PUBLISHED: 0 },
+        counts: { DRAFT: 0, EDITING: 0, REVIEW: 0, APPROVED: 0, PUBLISHED: 0 },
         total: 0,
       });
     }
@@ -1570,7 +1574,7 @@ function DashboardPage({ posts, leads, onOpenPost }: { posts: Post[]; leads: Lea
   }, [leads, range]);
 
   const statusCounts = useMemo(() => {
-    const map: Record<PostStatus, number> = { DRAFT: 0, REVIEW: 0, APPROVED: 0, PUBLISHED: 0 };
+    const map: Record<PostStatus, number> = { DRAFT: 0, EDITING: 0, REVIEW: 0, APPROVED: 0, PUBLISHED: 0 };
     inRange.forEach((p) => {
       const s = (p.status || 'DRAFT') as PostStatus;
       map[s] = (map[s] || 0) + 1;
@@ -1945,7 +1949,7 @@ function BoardPage({ posts, onOpenPost }: { posts: Post[]; onOpenPost: (p: Post)
       <h1>บอร์ดคิวงาน</h1>
       <h2 className="board-section-title">งานทีม <span className="num">({teamPosts.length})</span></h2>
       <BoardColumns posts={teamPosts} onOpenPost={onOpenPost} ai={false} />
-      <h2 className="board-section-title board-section-ai"><span className="ai-badge">AI</span>งาน AI · ALMANAC <span className="num">({aiPosts.length})</span></h2>
+      <h2 className="board-section-title board-section-ai"><span className="ai-badge">AI</span>งาน AI · Susan → edit → ALMANAC <span className="num">({aiPosts.length})</span></h2>
       <BoardColumns posts={aiPosts} onOpenPost={onOpenPost} ai />
     </>
   );
