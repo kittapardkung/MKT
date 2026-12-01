@@ -54,7 +54,7 @@ Claude session)
   - ลำดับงาน: อ่าน `ads.json` (ผล Meta จาก Alex/Beary) → เขียน `signals` → ปรับกลยุทธ์ → เติม/ตัด hook
     → จับคู่ hook กับบรีฟ TikTok ใน `video_orders`
   - ต้องรัน `supabase/migrate_susan_agent.sql` ก่อน sync ครั้งแรก
-- `almanac.json` → sync เข้า `agent_reports` (id: `almanac-summary`, `almanac-insights`, ...)
+- `almanac.json` → **ไม่ซิงก์แล้ว (1 ธ.ค. 2569)** — ALMANAC เขียนการ์ด `almanac-*` ใน `agent_reports` เองทุกรอบ 19:37 · ไฟล์นี้เป็นสำเนาเก่า ห้ามใช้ทับ
 - `ads.json` → sync เข้า `agent_reports` (id: `ads-summary`, `ads-creatives`, ...) — ข้อมูลนี้
   Claude ดึงเองจาก Meta Ads API โดยตรง ไม่ได้มาจาก Artifact/Routine
 

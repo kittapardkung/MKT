@@ -7,7 +7,7 @@ import { displayDateTime, formatDateTH } from '@/lib/date-utils';
 /* ===================================================================
    ห้องทำงาน AI — ทีม AI 4 แผนก + ห้องปันตรงกลาง
    ข่าวกรองคู่แข่ง (SCOUT) · กลยุทธ์ & คอนเทนต์ (Susan + edit) · [ปัน]
-   · โฆษณา Meta (Alex + Beary) · วางแผน & โพสต์ (ALMANAC — ยังไม่เริ่มงาน)
+   · โฆษณา Meta (Alex + Beary) · วางแผน & โพสต์ (ALMANAC — เตรียมโพสต์ · การ์ด almanac-summary)
    ข้อมูลสถานะอ่านจาก agent_reports (agent TIKTOK · section "studio")
    ถ้ายังไม่มี จะใช้ค่าตั้งต้น FALLBACK ด้านล่าง · SCOUT ใช้วันที่ของรายงาน SCOUT ล่าสุด
    =================================================================== */
@@ -123,7 +123,7 @@ const ROOMS: Room[] = [
   { x: 270, w: 530, wall: '#ede9fe', title: 'กลยุทธ์ & คอนเทนต์', sub: 'Susan · edit' },
   { x: 800, w: 200, wall: '#fef3c7', title: 'ห้องปัน', sub: 'รับรายงาน · อนุมัติ' },
   { x: 1000, w: 360, wall: '#fce7f3', title: 'โฆษณา Meta', sub: 'Alex · Beary' },
-  { x: 1360, w: 240, wall: '#dcfce7', title: 'วางแผน & โพสต์', sub: 'ALMANAC · เร็วๆ นี้' },
+  { x: 1360, w: 240, wall: '#dcfce7', title: 'วางแผน & โพสต์', sub: 'ALMANAC · เตรียมโพสต์' },
 ];
 
 function Desk({ x, w }: { x: number; w: number }) {
@@ -292,7 +292,7 @@ function Scene({
       viewBox={`0 0 ${W} ${VH}`}
       className="st-svg"
       role="img"
-      aria-label="ห้องทำงาน AI 4 แผนก: SCOUT ข่าวกรองคู่แข่ง · Susan ส่งใบงานผ่านตู้ Drive ให้ edit ตัดต่อ · ปันรับรายงานและอนุมัติ · Alex ส่งรายงานให้ Beary เสนองบ · ALMANAC รอเริ่มงาน"
+      aria-label="ห้องทำงาน AI 4 แผนก: SCOUT ข่าวกรองคู่แข่ง · Susan ส่งใบงานผ่านตู้ Drive ให้ edit ตัดต่อ · ปันรับรายงานและอนุมัติ · Alex ส่งรายงานให้ Beary เสนองบ · ALMANAC เตรียมโพสต์และจัดปฏิทิน"
     >
       <Backdrop q={q} />
 
@@ -367,8 +367,8 @@ function Scene({
         <Tag x={0} y={16} text="Beary" />
       </g>
 
-      {/* ALMANAC (ยังไม่เริ่มงาน) */}
-      <g transform={`translate(1480 ${FEET})`} opacity="0.75">
+      {/* ALMANAC (ฝ่ายเตรียมโพสต์) */}
+      <g transform={`translate(1480 ${FEET})`}>
         <Sprite name="almanac_idle" />
         <Bubble text={short(almanac.value, 18)} tone={almanac.state || 'idle'} dy={-H - 30} />
         <Tag x={0} y={16} text="ALMANAC" />
@@ -493,7 +493,7 @@ const ROLES: Record<string, string> = {
   edit: 'ดัชนี · ตัดต่อ · ปก · โพสต์ (คอมปัน)',
   alex: 'วิเคราะห์ Meta Ads ทุกเช้า',
   beary: 'วางงบ · เสนอปรับโฆษณา (รอปันอนุมัติ)',
-  almanac: 'อนาคต: คิดแคปชั่น · โพสต์ · ยิงโฆษณา',
+  almanac: 'เตรียมโพสต์: แคปชั่น · สต็อกคลิป · จัดวัน-เวลาลงปฏิทิน (โพสต์เมื่อปันอนุญาต · ไม่ยิงโฆษณา)',
 };
 
 const DEPTS: { title: string; sub: string; members: string[] }[] = [
@@ -501,7 +501,7 @@ const DEPTS: { title: string; sub: string; members: string[] }[] = [
   { title: 'ข่าวกรองคู่แข่ง', sub: 'ดูว่าคู่แข่งยิงโฆษณาอะไร', members: ['scout'] },
   { title: 'กลยุทธ์ & คอนเทนต์', sub: 'วางแผน PPS → บรีฟ → ตัดต่อคลิป', members: ['susan', 'edit'] },
   { title: 'โฆษณา Meta', sub: 'วิเคราะห์ผล → เสนองบ → ปันอนุมัติ', members: ['alex', 'beary'] },
-  { title: 'วางแผน & โพสต์', sub: 'ยังไม่เริ่มงาน — รอให้งาน Susan + edit ผ่านก่อน', members: ['almanac'] },
+  { title: 'วางแผน & โพสต์', sub: 'คลิปที่ปันผ่าน → แคปชั่น → ลงปฏิทิน (วันละ 2)', members: ['almanac'] },
 ];
 
 function Avatar({ actor }: { actor: string }) {
@@ -559,6 +559,27 @@ export default function StudioPage({ reports }: { reports: AgentReport[] }) {
     ? { actor: 'susan', label: 'Susan', value: `อัปเดตกลยุทธ์ ${formatDateTH(new Date(susanR.updated_at))}`, note: 'สัญญาณ · PPS · คลัง Hook · สั่งทำวิดีโอ อยู่ในหน้า SUSAN', state: 'done', at: susanR.updated_at }
     : withAt(get('susan'));
 
+  // ALMANAC เขียนการ์ด almanac-summary เอง (KPI: คลิปพร้อมลง · สต็อกพอใช้ · ...) ทุกรอบ 19:37
+  const almanacR = latest('ALMANAC', 'summary');
+  const kpiOf = (r?: AgentReport): { label?: string; value?: string; note?: string }[] =>
+    r?.data && 'items' in r.data && Array.isArray(r.data.items)
+      ? (r.data.items as unknown[]).filter((x): x is { label?: string; value?: string; note?: string } => !!x && typeof x === 'object')
+      : [];
+  const almanacKpi = kpiOf(almanacR);
+  const findKpi = (word: string) => almanacKpi.find((k) => (k.label || '').includes(word));
+  const ready = findKpi('พร้อมลง') ?? almanacKpi[0];
+  const enough = findKpi('พอ');
+  const almanac: StudioItem = almanacR
+    ? {
+        actor: 'almanac',
+        label: 'ALMANAC',
+        value: [ready?.value ? `สต็อกพร้อมลง ${ready.value}` : '', enough?.value ? `พอ ${enough.value}` : ''].filter(Boolean).join(' · ') || short(almanacR.title, 40),
+        note: short(ready?.note || almanacR.body, 150),
+        state: 'done',
+        at: almanacR.updated_at,
+      }
+    : withAt(get('almanac'));
+
   const byActor: Record<string, StudioItem> = {
     pan,
     scout,
@@ -566,7 +587,7 @@ export default function StudioPage({ reports }: { reports: AgentReport[] }) {
     edit: withAt(get('edit')),
     alex,
     beary,
-    almanac: { ...get('almanac'), at: undefined }, // ยังไม่เริ่มงาน — ไม่ต้องเตือนข้อมูลเก่า
+    almanac,
   };
   // เทียบกับรายงานใหม่สุดในระบบ (รอบ sync ล่าสุด) — ถ้าเก่ากว่านั้นเกิน 2 วันถือว่าข้อมูลเก่า
   const newest = reports.reduce((m, r) => (r.updated_at > m ? r.updated_at : m), '');
@@ -584,7 +605,7 @@ export default function StudioPage({ reports }: { reports: AgentReport[] }) {
           <span><b>ข่าวกรอง</b> SCOUT สแกนคู่แข่ง จ./พ./ศ. → ส่งให้ Susan</span>
           <span><b>คอนเทนต์</b> Susan วางบรีฟในตู้ TODO → edit หยิบไปตัดต่อ (:00) → ส่งเข้า DONE → Susan สรุปเข้ามือถือปัน (:30)</span>
           <span><b>โฆษณา</b> Alex วิเคราะห์ Meta ทุกเช้า → Beary เสนองบ → ปันอนุมัติ</span>
-          <span><b>วางแผน & โพสต์</b> ALMANAC เริ่มเมื่องาน Susan + edit ผ่าน</span>
+          <span><b>วางแผน & โพสต์</b> ALMANAC ทำแคปชั่น + จัดคลิปที่ปันผ่านลงปฏิทิน (19:37 ทุกวัน)</span>
         </div>
       </div>
 
