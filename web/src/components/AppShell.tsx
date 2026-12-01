@@ -113,7 +113,6 @@ function attrUrl(url: string) {
 type PageId =
   | 'scout'
   | 'susan'
-  | 'ads'
   | 'adsTeam'
   | 'tiktok'
   | 'tiktokStudio'
@@ -162,8 +161,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: 'ADS · ทีมโฆษณา Meta',
     section: 'AI_TEAM',
     items: [
-      { id: 'adsTeam', label: 'ทีม Ads · ฉบับเต็ม', short: 'ADS', icon: Megaphone },
-      { id: 'ads', label: 'การ์ดสรุปโฆษณา', short: 'สรุปADS', icon: Megaphone },
+      { id: 'adsTeam', label: 'ทีม Ads · Alex · Beary', short: 'ADS', icon: Megaphone },
     ],
   },
   {
@@ -694,9 +692,7 @@ export default function AppShell() {
 
           {page === 'scout' && <AgentReportPage agent="SCOUT" reports={data?.agentReports || []} />}
 
-          {page === 'adsTeam' && <AdsTeamPage />}
-
-          {page === 'ads' && <AgentReportPage agent="ADS" reports={data?.agentReports || []} leads={data?.leads || []} />}
+          {page === 'adsTeam' && <AdsTeamPage reports={data?.agentReports || []} leads={data?.leads || []} />}
 
           {page === 'tiktok' && <AgentReportPage agent="TIKTOK" reports={data?.agentReports || []} />}
 
