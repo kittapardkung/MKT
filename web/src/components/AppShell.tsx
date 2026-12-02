@@ -1547,7 +1547,7 @@ function FormatPieChart({ posts }: { posts: Post[] }) {
   );
 }
 
-// สัดส่วนคอนเทนต์ (แทนการ์ดหน้า TIKTOK ที่ซ่อน 2 ธ.ค. 2569) — คำนวณสดจากตาราง posts (ข้อมูลเดียวกับปฏิทินคอนเทนต์)
+// สัดส่วนคอนเทนต์ (แทนการ์ดหน้า TIKTOK ที่ซ่อน 2 ธ.ค. 2569) — อยู่หน้าตารางคอนเทนต์ คำนวณสดจากตาราง posts (ข้อมูลเดียวกับปฏิทิน/ตาราง)
 // ไม่มีใครต้องอัปเดตมือ · เป้า PPS 45/35/20 · เป้ารุ่นต่อเดือน PORTA 45 · DARION 25 · MINI EV 25 · EKSION 5
 const PPS_TARGETS: { label: 'Push' | 'Pull' | 'Sell'; target: number }[] = [
   { label: 'Push', target: 45 },
@@ -1597,7 +1597,7 @@ function ContentMixCard({ posts }: { posts: Post[] }) {
     <div className="card" style={{ padding: 16 }}>
       <div className="card-title" style={{ fontWeight: 700, marginBottom: 4 }}>สัดส่วนคอนเทนต์เทียบเป้า</div>
       <div className="meta" style={{ marginBottom: 10, fontSize: 12 }}>
-        นับจากปฏิทินคอนเทนต์ในช่วงที่เลือก ({posts.length} ชิ้น) · แถบเข้ม = อนุมัติแล้ว/เผยแพร่แล้ว · เส้นดำ = เป้า · อัปเดตอัตโนมัติ
+        บันทึกการทำงาน · นับจากรายการในตารางด้านล่าง ตามช่วงวันที่/ตัวกรองที่เลือก ({posts.length} ชิ้น) · แถบเข้ม = อนุมัติแล้ว/เผยแพร่แล้ว · เส้นดำ = เป้า · อัปเดตอัตโนมัติ
       </div>
       <MixDashboard groups={groups} />
     </div>
@@ -1767,7 +1767,6 @@ function DashboardPage({ posts, leads, onOpenPost }: { posts: Post[]; leads: Lea
       </div>
 
       <div className="two-col" style={{ gridTemplateColumns: '1fr', marginTop: 0, gap: 14 }}>
-        <ContentMixCard posts={inRange} />
         <MarketingKPICard posts={posts} />
         <MonthlyStatusChart posts={posts} />
       </div>
@@ -2045,6 +2044,10 @@ function TablePage({ posts, onOpenPost }: { posts: Post[]; onOpenPost: (p: Post)
   return (
     <>
       <h1>ตารางคอนเทนต์</h1>
+      {/* บันทึกการทำงาน (แทนหน้า TIKTOK ที่ซ่อน 2 ธ.ค. 2569) — นับจากรายการเดียวกับตารางนี้ ตามตัวกรองบน topbar */}
+      <div style={{ marginBottom: 14 }}>
+        <ContentMixCard posts={posts} />
+      </div>
       {/* มือถือ: การ์ดทีละรายการแทนตาราง 10 คอลัมน์ */}
       <div className="post-cards">
         {rows.length === 0 && <div className="card"><Empty text="ไม่มีคอนเทนต์ในช่วงนี้" /></div>}
