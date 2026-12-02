@@ -315,7 +315,7 @@ export function MixDashboard({ groups }: { groups: MixGroup[] }) {
             <div className="mix-box-head">
               <span className="mix-box-title">{g.title}</span>
               <span className="meta">
-                {total} คลิปในแผน · เสร็จ {done}
+                {total} ชิ้นในแผน · เสร็จ {done}
               </span>
             </div>
             {g.note && <div className="mix-box-note">{g.note}</div>}
@@ -327,7 +327,15 @@ export function MixDashboard({ groups }: { groups: MixGroup[] }) {
                   <div className="mix-row-top">
                     <span className="mix-label">{item.label}</span>
                     <span className="mix-nums">
-                      {item.count} คลิป · {Math.round(actual)}% <span className="meta">/ เป้า {item.target}%</span>
+                      {item.goal != null ? (
+                        <>
+                          {item.count} <span className="meta">/ เป้า {item.goal} ชิ้น</span> · {Math.round(actual)}% <span className="meta">/ {item.target}%</span>
+                        </>
+                      ) : (
+                        <>
+                          {item.count} คลิป · {Math.round(actual)}% <span className="meta">/ เป้า {item.target}%</span>
+                        </>
+                      )}
                     </span>
                     <span className={`mix-status ${st.cls}`}>{st.text}</span>
                   </div>

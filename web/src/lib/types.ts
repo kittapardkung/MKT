@@ -54,8 +54,8 @@ export type Idea = {
 // บล็อกเนื้อหาในหน้าแดชบอร์ดของแต่ละ agent (SCOUT/SUSAN/ADS เป็นหลัก) — หนึ่งแถวต่อหนึ่งการ์ด
 export type DrilldownRow = { cells: string[]; children?: DrilldownRow[] };
 
-// แดชบอร์ดสัดส่วนคอนเทนต์ (TIKTOK) — count = จำนวนคลิปในแผน, done = ผลิตเสร็จแล้ว, target = % เป้า
-export type MixItem = { label: string; target: number; count: number; done?: number; note?: string };
+// แดชบอร์ดสัดส่วนคอนเทนต์ (TIKTOK) — count = จำนวนคลิปในแผน, done = ผลิตเสร็จแล้ว, target = % เป้า, goal = จำนวนเป้าต่อเดือน (ถ้ามี)
+export type MixItem = { label: string; target: number; count: number; done?: number; note?: string; goal?: number };
 export type MixGroup = { title: string; note?: string; items: MixItem[] };
 
 export type AgentReportData = (
