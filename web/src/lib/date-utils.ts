@@ -77,7 +77,8 @@ export const MONTHS_TH = [
   'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม',
 ];
 
-export type RangeValue = 'today' | 'week' | 'month' | 'lastMonth' | 'next15' | 'next30' | 'custom';
+// pickMonth = เลือกเดือนย้อนหลัง (customFrom = 'YYYY-MM')
+export type RangeValue = 'today' | 'week' | 'month' | 'lastMonth' | 'pickMonth' | 'next15' | 'next30' | 'custom';
 
 export function getRange(
   preset: RangeValue,
@@ -99,6 +100,11 @@ export function getRange(
   } else if (preset === 'lastMonth') {
     start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
     end = new Date(now.getFullYear(), now.getMonth(), 0);
+  } else if (preset === 'pickMonth') {
+    const m = /^(\d{4})-(\d{2})/.exec(customFrom || '');
+    if (!m) return { start: null, end: null, label: 'เลือกเดือน' };
+    start = new Date(Number(m[1]), Number(m[2]) - 1, 1);
+    end = new Date(Number(m[1]), Number(m[2]), 0);
   } else if (preset === 'next15') {
     start = new Date(now);
     end = addDays(now, 14);
