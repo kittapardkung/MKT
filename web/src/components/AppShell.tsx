@@ -713,7 +713,7 @@ export default function AppShell() {
 
           {page === 'tiktokStudio' && <StudioPage reports={data?.agentReports || []} />}
 
-          {page === 'leadsOverview' && <LeadsOverviewPage leads={data?.leads || []} />}
+          {page === 'leadsOverview' && <LeadsOverviewPage leads={data?.leads || []} targetCard={<LeadsTargetCard leads={data?.leads || []} />} />}
 
           {page === 'susan' && (
             <SusanPage
@@ -1403,15 +1403,15 @@ function LeadsTargetCard({ leads }: { leads: Lead[] }) {
   );
 }
 
-// เป้าปัน 2 ธ.ค. 2569: 120 คอนเทนต์/เดือน = วิดีโอ 86 + ภาพ 34 (Event ไม่นับในเป้า) · ปันยืนยันแล้ว
+// เป้าปัน 2 ธ.ค. 2569: 120 คอนเทนต์/เดือน = วิดีโอ 100 + ภาพ 20 (Event ไม่นับในเป้า)
 const MARKETING_TARGETS = {
   total: 120,
-  video: 86,
-  videoPush: 39,
-  videoPull: 30,
-  videoSell: 17,
-  viralPush: 26,
-  image: 34,
+  video: 100,
+  videoPush: 45,
+  videoPull: 35,
+  videoSell: 20,
+  viralPush: 30,
+  image: 20,
   sellPctMax: 20,
 };
 
@@ -1468,10 +1468,10 @@ function MarketingKPICard({ posts }: { posts: Post[] }) {
     <div className="card">
       <h2>KPI แผนก Marketing — PPS Content System ({MONTHS_TH[now.getMonth()]} {now.getFullYear() + 543})</h2>
       <div className="meta" style={{ marginBottom: 12 }}>
-        เป้าหมายรวม 120 คอนเทนต์/เดือน (~30/สัปดาห์) · Short Video 86 คลิป (~21/สัปดาห์ = Push 45% · Pull 35% · Sell 20%, Push มี Viral ≥6 คลิป/สัปดาห์) · ภาพ 34 · Event ไม่นับในเป้า · ตอนนี้อยู่สัปดาห์ที่ {weekOfMonth} ของเดือน
+        เป้าหมายรวม 120 คอนเทนต์/เดือน (~30/สัปดาห์) · Short Video 100 คลิป (~25/สัปดาห์ = Push 45% · Pull 35% · Sell 20%, Push มี Viral ≥7 คลิป/สัปดาห์) · ภาพ 20 · Event ไม่นับในเป้า · ตอนนี้อยู่สัปดาห์ที่ {weekOfMonth} ของเดือน
       </div>
       <div className="meta" style={{ marginBottom: 12, fontSize: 12 }}>
-        ปันกำหนด 2 ธ.ค.: วิดีโอ 86 + ภาพ 34 = 120 · คลิปแบ่งรุ่น PORTA EV 45% · DARION 25% · MINI EV 25% · EKSION 5% (≈39/22/21/4 คลิป)
+        ปันกำหนด 2 ธ.ค.: วิดีโอ 100 + ภาพ 20 = 120 · คลิปแบ่งรุ่น PORTA EV 45% · DARION 25% · MINI EV 25% · EKSION 5% (45/25/25/5 คลิป)
       </div>
       <div className="channel-breakdown">
         <KpiTargetRow label="คอนเทนต์ทั้งหมด" actual={thisMonth.length} target={MARKETING_TARGETS.total} color="var(--text)" suffix=" ชิ้น" />
@@ -1614,7 +1614,7 @@ function ContentMixCard({ posts }: { posts: Post[] }) {
     const pctOf = (n: number) => Math.round((n / T.total) * 100);
     const kinds: MixGroup = {
       title: `ประเภทคอนเทนต์ (เป้ารวม ${T.total} ชิ้น/เดือน)`,
-      note: 'ปันกำหนด: วิดีโอ 86 + ภาพ 34 · Event ไม่นับในเป้า',
+      note: 'ปันกำหนด: วิดีโอ 100 + ภาพ 20 · Event ไม่นับในเป้า',
       items: [
         { label: 'วิดีโอสั้น', goal: T.video, target: pctOf(T.video), list: posts.filter((p) => p.format === 'วิดีโอ' && p.content_type !== 'Event') },
         { label: 'ภาพ', goal: T.image, target: pctOf(T.image), list: posts.filter((p) => (p.format || 'ภาพ') === 'ภาพ' && p.content_type !== 'Event') },
@@ -1706,9 +1706,8 @@ function DashboardPage({ posts, leads }: { posts: Post[]; leads: Lead[]; onOpenP
 
   return (
     <>
-      <LeadsTargetCard leads={leads} />
-
-      <div className="calendar-head" style={{ marginTop: 14 }}>
+      {/* KPI จำนวนลีด ย้ายไปหน้าภาพรวมลีด 2 ธ.ค. 2569 (ปันสั่ง) */}
+      <div className="calendar-head">
         <h1 style={{ marginBottom: 0 }}>แดชบอร์ดคอนเทนต์</h1>
         <div className="calendar-actions">
           <select className="control" value={preset} onChange={(e) => setPreset(e.target.value as RangeValue)}>
