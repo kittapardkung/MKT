@@ -26,7 +26,7 @@ import {
   ymd,
   type RangeValue,
 } from '@/lib/date-utils';
-import type { AgentId, Bootstrap, Idea, IdeaInterest, Lead, Post, PostStatus } from '@/lib/types';
+import type { AgentId, Bootstrap, Idea, IdeaInterest, Lead, MixGroup, Post, PostStatus } from '@/lib/types';
 import { errMsg } from '@/lib/err';
 import {
   Zap,
@@ -46,7 +46,7 @@ import {
   Bot,
   type LucideIcon,
 } from 'lucide-react';
-import AgentReportPage from '@/components/AgentReportPage';
+import AgentReportPage, { MixDashboard } from '@/components/AgentReportPage';
 import StudioPage from '@/components/StudioPage';
 import SusanPage from '@/components/SusanPage';
 import TimelinePage from '@/components/TimelinePage';
@@ -1547,6 +1547,63 @@ function FormatPieChart({ posts }: { posts: Post[] }) {
   );
 }
 
+// สัดส่วนคอนเทนต์ (แทนการ์ดหน้า TIKTOK ที่ซ่อน 2 ธ.ค. 2569) — คำนวณสดจากตาราง posts (ข้อมูลเดียวกับปฏิทินคอนเทนต์)
+// ไม่มีใครต้องอัปเดตมือ · เป้า PPS 45/35/20 · เป้ารุ่นต่อเดือน PORTA 45 · DARION 25 · MINI EV 25 · EKSION 5
+const PPS_TARGETS: { label: 'Push' | 'Pull' | 'Sell'; target: number }[] = [
+  { label: 'Push', target: 45 },
+  { label: 'Pull', target: 35 },
+  { label: 'Sell', target: 20 },
+];
+const MODEL_TARGETS: { label: string; target: number; re: RegExp }[] = [
+  { label: 'PORTA', target: 45, re: /porta|พอร์ต้า/i },
+  { label: 'DARION', target: 25, re: /darion|ดาริออน/i },
+  { label: 'MINI EV', target: 25, re: /mini|มินิ/i },
+  { label: 'EKSION', target: 5, re: /eksion|เอกซ์ชั่น|เอ็กซิออน/i },
+];
+const DONE_STATUSES: PostStatus[] = ['APPROVED', 'PUBLISHED'];
+
+function ContentMixCard({ posts }: { posts: Post[] }) {
+  const groups = useMemo<MixGroup[]>(() => {
+    const isDone = (p: Post) => DONE_STATUSES.includes(p.status);
+    const ppsPosts = posts.filter((p) => p.content_type === 'Push' || p.content_type === 'Pull' || p.content_type === 'Sell');
+    const noType = posts.filter((p) => !p.content_type).length;
+    const events = posts.filter((p) => p.content_type === 'Event').length;
+    const pps: MixGroup = {
+      title: 'PPS (Push / Pull / Sell)',
+      note: `เป้า 45 / 35 / 20${noType ? ` · ยังไม่ระบุประเภท ${noType} ชิ้น` : ''}${events ? ` · Event ${events} ชิ้น (ไม่นับ)` : ''}`,
+      items: PPS_TARGETS.map((t) => {
+        const list = ppsPosts.filter((p) => p.content_type === t.label);
+        return { label: t.label, target: t.target, count: list.length, done: list.filter(isDone).length };
+      }),
+    };
+    const modelOf = (p: Post) => {
+      const text = `${p.title} ${p.tags}`;
+      return MODEL_TARGETS.find((m) => m.re.test(text))?.label || '';
+    };
+    const withModel = posts.map((p) => ({ p, m: modelOf(p) }));
+    const noModel = withModel.filter((x) => !x.m).length;
+    const models: MixGroup = {
+      title: 'สัดส่วนรุ่น',
+      note: `เป้าต่อเดือน 45 / 25 / 25 / 5${noModel ? ` · ไม่ระบุรุ่น ${noModel} ชิ้น (ไม่นับ)` : ''}`,
+      items: MODEL_TARGETS.map((t) => {
+        const list = withModel.filter((x) => x.m === t.label).map((x) => x.p);
+        return { label: t.label, target: t.target, count: list.length, done: list.filter(isDone).length };
+      }),
+    };
+    return [pps, models];
+  }, [posts]);
+
+  return (
+    <div className="card" style={{ padding: 16 }}>
+      <div className="card-title" style={{ fontWeight: 700, marginBottom: 4 }}>สัดส่วนคอนเทนต์เทียบเป้า</div>
+      <div className="meta" style={{ marginBottom: 10, fontSize: 12 }}>
+        นับจากปฏิทินคอนเทนต์ในช่วงที่เลือก ({posts.length} ชิ้น) · แถบเข้ม = อนุมัติแล้ว/เผยแพร่แล้ว · เส้นดำ = เป้า · อัปเดตอัตโนมัติ
+      </div>
+      <MixDashboard groups={groups} />
+    </div>
+  );
+}
+
 function DashboardPage({ posts, leads, onOpenPost }: { posts: Post[]; leads: Lead[]; onOpenPost: (p: Post) => void }) {
   const [dashTab, setDashTab] = useState<'marketing' | 'leads'>('marketing');
   const [preset, setPreset] = useState<RangeValue>('month');
@@ -1710,6 +1767,7 @@ function DashboardPage({ posts, leads, onOpenPost }: { posts: Post[]; leads: Lea
       </div>
 
       <div className="two-col" style={{ gridTemplateColumns: '1fr', marginTop: 0, gap: 14 }}>
+        <ContentMixCard posts={inRange} />
         <MarketingKPICard posts={posts} />
         <MonthlyStatusChart posts={posts} />
       </div>
