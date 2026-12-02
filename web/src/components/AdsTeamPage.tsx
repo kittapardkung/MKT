@@ -8,7 +8,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { fetchAdsTeam } from '@/lib/data-client';
 import { ReportCard } from '@/components/AgentReportPage';
-import { ChartColumn, ChartLine, GraduationCap, LayoutDashboard, Lightbulb, ScrollText, Wallet, type LucideIcon } from 'lucide-react';
+import { ChartColumn, ChartLine, GraduationCap, LayoutDashboard, Lightbulb, ScrollText, Users, Wallet, type LucideIcon } from 'lucide-react';
 import type { AgentReport, Lead } from '@/lib/types';
 
 type Bundle = Awaited<ReturnType<typeof fetchAdsTeam>>;
@@ -408,6 +408,7 @@ const TABS: [string, string, LucideIcon, string][] = [
   ['perf', 'ผลรายแคมเปญ', ChartColumn, 'แคมเปญ'],
   ['alex', 'Alex · วิเคราะห์', ChartLine, 'Alex'],
   ['beary', 'Beary · งบ & ข้อเสนอ', Wallet, 'Beary'],
+  ['audience', 'กลุ่มเป้าหมายโฆษณา', Users, 'กลุ่มเป้าหมาย'],
   ['susan', 'Susan · ไอเดีย & กลุ่มเป้าหมาย', Lightbulb, 'Susan'],
   ['learn', 'เรียนรู้', GraduationCap, 'เรียนรู้'],
   ['log', 'บันทึก', ScrollText, 'บันทึก'],
@@ -451,6 +452,8 @@ export default function AdsTeamPage({ initial, reports = [], leads = [] }: { ini
   const P: any = bundle?.perf?.payload;
   // ผลรายแคมเปญจริงจาก Meta (ads-campaigns.json) — ใช้แทนกลุ่มแคมเปญเก่าของ Artifact ถ้ามี
   const CP: any = (bundle as any)?.campaigns?.payload;
+  // กลุ่มเป้าหมายที่ตั้งจริงใน Meta (ads-audiences.json)
+  const AU: any = (bundle as any)?.audiences?.payload;
   const PROPS: any[] = (bundle?.proposals?.payload as any)?.items || [];
   const IDEAS: any[] = (bundle?.ideas?.payload as any)?.items || [];
   const LOG: any[] = (bundle?.log?.payload as any)?.items || [];
@@ -517,6 +520,7 @@ export default function AdsTeamPage({ initial, reports = [], leads = [] }: { ini
         {tab === 'perf' && <Perf P={CP || P} />}
         {tab === 'alex' && <AlexTab R={R} cards={cards} leads={leads} />}
         {tab === 'beary' && <BearyTab R={R} PROPS={PROPS} cards={cards} leads={leads} />}
+        {tab === 'audience' && <AudienceTab AU={AU} />}
         {tab === 'susan' && <SusanTab R={R} IDEAS={IDEAS} />}
         {tab === 'learn' && <LearnTab R={R} />}
         {tab === 'log' && <LogTab LOG={LOG} />}
@@ -1675,6 +1679,187 @@ function Audience({ A }: { A: any }) {
       )}
       <MoreBox title="อายุ / เพศ" v={A.age} />
       <MoreBox title="ผลการตอบของลูกค้า (สรุปจากชีท)" v={A.leads} />
+    </>
+  );
+}
+
+/* ---------------- กลุ่มเป้าหมายโฆษณา (ตั้งจริงใน Meta · อ่านอย่างเดียว) ---------------- */
+const MCOL: Record<string, string> = { PORTA: GCOL.PORTA, DARION: GCOL.DARION, MINI: GCOL.MINI, EKSION: GCOL.EKSION };
+function Chips({ items, empty = '–' }: { items?: string[]; empty?: string }) {
+  if (!items || !items.length) return <span className="at-mute">{empty}</span>;
+  return (
+    <span className="au-chips">
+      {items.map((x, i) => (
+        <span key={i} className="au-chip">
+          {x}
+        </span>
+      ))}
+    </span>
+  );
+}
+function AudienceTab({ AU }: { AU: any }) {
+  if (!AU?.adsets)
+    return (
+      <Panel>
+        <div className="empty">ยังไม่มีข้อมูลกลุ่มเป้าหมาย — รอ sync (data/agent-sync/ads-audiences.json)</div>
+      </Panel>
+    );
+  const tone: Record<string, string> = { good: C.good, bad: C.bad, warn: C.warn, info: C.spend };
+  return (
+    <>
+      <Panel tone="lede">
+        <Agent code="AX" name="Alex · กลุ่มเป้าหมายที่ตั้งจริงใน Meta" />
+        <h2>{AU.adsets.length} ชุดโฆษณาที่กำลังวิ่ง · ใครเห็นโฆษณาของเราบ้าง</h2>
+        <p className="at-note">
+          {AU.period} · อัปเดต {thDateTime(AU.updated_at)} · {AU.source}
+        </p>
+      </Panel>
+      {AU.findings?.length > 0 && (
+        <Panel title="สิ่งที่พบ">
+          <div className="at-insights">
+            {AU.findings.map((f: any, k: number) => (
+              <div key={k} className="at-insight" style={{ borderColor: tone[f.tone] || C.mute }}>
+                <h3>{f.title}</h3>
+                <p>{f.body}</p>
+              </div>
+            ))}
+          </div>
+        </Panel>
+      )}
+      {AU.adsets.map((a: any) => {
+        const spend = (a.age_perf || []).reduce((t: number, r: any) => t + (r.spend || 0), 0);
+        const chats = (a.age_perf || []).reduce((t: number, r: any) => t + (r.chats || 0), 0);
+        const maxSpend = Math.max(1, ...(a.age_perf || []).map((r: any) => r.spend || 0));
+        return (
+          <Panel
+            key={a.adset_id}
+            title={
+              <span className="au-title">
+                <i style={{ background: MCOL[a.model] || C.mute }} />
+                {a.adset}
+              </span>
+            }
+            right={<Pill tone={a.status === 'ACTIVE' ? 'good' : 'mute'}>{a.status === 'ACTIVE' ? 'กำลังวิ่ง' : a.status}</Pill>}
+          >
+            <div className="at-crumb">
+              <Row l="แคมเปญ" v={a.campaign} />
+              <Row l="เป้าหมาย" v={a.goal} />
+              <Row l="งบ" v={a.budget} />
+              <Row l="ช่วงวิ่ง" v={`${thDate(a.start)} – ${thDate(a.end)}`} />
+            </div>
+            <div className="au-grid">
+              <div>
+                <p className="at-eyebrow">อายุ · เพศ</p>
+                <p className="at-p">
+                  ล็อก {a.age_lock} · แนะนำ {a.age_suggest}
+                  <br />
+                  {a.gender}
+                </p>
+              </div>
+              <div>
+                <p className="at-eyebrow">พื้นที่</p>
+                <Chips items={[...(a.regions || []), ...(a.zips || []).map((z: string) => 'รหัส ' + z)]} />
+                <p className="at-note">ตัดออก: {(a.excluded || []).join(' · ') || '–'}</p>
+                <p className="at-note">{a.location_types}</p>
+              </div>
+              <div>
+                <p className="at-eyebrow">ความสนใจ</p>
+                <Chips items={a.interests} />
+              </div>
+              <div>
+                <p className="at-eyebrow">พฤติกรรม · ครอบครัว</p>
+                <Chips items={[...(a.behaviors || []), ...(a.family || [])]} />
+              </div>
+              <div>
+                <p className="at-eyebrow">กลุ่มที่สร้างไว้ (Custom/Lookalike)</p>
+                <Chips items={a.custom_audiences} empty="ไม่ได้ใช้" />
+              </div>
+              <div>
+                <p className="at-eyebrow">Advantage+ · ตำแหน่ง</p>
+                <p className="at-p">{a.advantage}</p>
+                <p className="at-note">
+                  {a.platforms} · {(a.positions || []).join(' · ')}
+                </p>
+              </div>
+            </div>
+            {a.age_perf?.length > 0 && (
+              <>
+                <p className="at-eyebrow" style={{ marginTop: 6 }}>
+                  ผลตามช่วงอายุ · รวม {baht(spend)} · {n0(chats)} แชท · {chats ? baht(spend / chats) : '–'}/แชท
+                </p>
+                {a.age_perf.map((r: any) => (
+                  <div key={r.age} className="at-brow">
+                    <div>{r.age}</div>
+                    <div className="bb">
+                      <Bar pct={(r.spend / maxSpend) * 100} color={C.spend} />
+                    </div>
+                    <div className="bn">
+                      {baht(r.spend)} · {n0(r.chats)} แชท
+                      <br />
+                      <span className="at-note">
+                        {r.cpr != null ? baht(r.cpr) + '/แชท' : 'ยังไม่มีแชท'} · CTR {r.ctr}%
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
+            {a.ads?.length > 0 && (
+              <div className="au-tablewrap">
+                <table className="au-table">
+                  <thead>
+                    <tr>
+                      <th>โฆษณาในชุดนี้</th>
+                      <th>งบ</th>
+                      <th>แชท</th>
+                      <th>฿/แชท</th>
+                      <th>CTR</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {a.ads.map((x: any, i: number) => (
+                      <tr key={i}>
+                        <td className="nm">{x.name}</td>
+                        <td>{baht(x.spend)}</td>
+                        <td>{n0(x.chats)}</td>
+                        <td>{x.cpr != null ? baht(x.cpr) : '–'}</td>
+                        <td>{x.ctr}%</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Panel>
+        );
+      })}
+      {AU.custom_audiences?.length > 0 && (
+        <Panel title="กลุ่มเป้าหมายที่สร้างไว้ในบัญชี">
+          <div className="au-tablewrap">
+            <table className="au-table">
+              <thead>
+                <tr>
+                  <th>ชื่อ</th>
+                  <th>ประเภท</th>
+                  <th>สถานะ</th>
+                  <th>ใช้ในชุด</th>
+                </tr>
+              </thead>
+              <tbody>
+                {AU.custom_audiences.map((x: any, i: number) => (
+                  <tr key={i}>
+                    <td className="nm">{x.name}</td>
+                    <td>{x.type}</td>
+                    <td>{x.status}</td>
+                    <td>{x.used_in}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      )}
+      <p className="at-note">ข้อมูลอ่านอย่างเดียวจาก Meta · การแก้กลุ่มเป้าหมายต้องให้ปันอนุมัติก่อนทุกครั้ง</p>
     </>
   );
 }
