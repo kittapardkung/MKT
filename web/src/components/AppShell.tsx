@@ -1638,7 +1638,7 @@ function ContentMixCard({ posts }: { posts: Post[] }) {
   );
 }
 
-function DashboardPage({ posts, leads, onOpenPost }: { posts: Post[]; leads: Lead[]; onOpenPost: (p: Post) => void }) {
+function DashboardPage({ posts, leads }: { posts: Post[]; leads: Lead[]; onOpenPost: (p: Post) => void }) {
   const [dashTab, setDashTab] = useState<'marketing' | 'leads'>('marketing');
   const [preset, setPreset] = useState<RangeValue>('month');
   const [from, setFrom] = useState('');
@@ -1815,26 +1815,7 @@ function DashboardPage({ posts, leads, onOpenPost }: { posts: Post[]; leads: Lea
         <ChannelBreakdownCard breakdown={channelBreakdown} />
       </div>
 
-      {inRange.length > 0 && (
-        <div className="card" style={{ marginTop: 14, overflow: 'auto' }}>
-          <h2>คอนเทนต์ในช่วงที่เลือก</h2>
-          <table>
-            <thead>
-              <tr><th>วันที่</th><th>หัวเรื่อง</th><th>ช่องทาง</th><th>สถานะ</th></tr>
-            </thead>
-            <tbody>
-              {[...inRange].sort(sortPostDate).map((p) => (
-                <tr className="clickable" key={p.id} onClick={() => onOpenPost(p)}>
-                  <td>{displayDate(p.date)}</td>
-                  <td>{p.title}</td>
-                  <td><span className={`channel-tag ${channelClass(p.channel)}`}>{p.channel}</span></td>
-                  <td><StatusBadge status={p.status} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {/* รายการ "คอนเทนต์ในช่วงที่เลือก" ลบออก 2 ธ.ค. 2569 (ปัน: ซ้ำกับหน้าตารางคอนเทนต์) */}
       </>
       )}
 
