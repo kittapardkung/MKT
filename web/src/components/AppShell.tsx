@@ -1403,14 +1403,16 @@ function LeadsTargetCard({ leads }: { leads: Lead[] }) {
   );
 }
 
+// เป้าปัน 2 ธ.ค. 2569: 120 คอนเทนต์/เดือน (สมมติฐาน: รวมทุกประเภท แบ่งตามสัดส่วนเดิม 28:12:2 รอปันยืนยัน)
 const MARKETING_TARGETS = {
-  video: 28,
-  videoPush: 12,
-  videoPull: 11,
-  videoSell: 5,
-  viralPush: 8,
-  image: 12,
-  event: 2,
+  total: 120,
+  video: 80,
+  videoPush: 36,
+  videoPull: 28,
+  videoSell: 16,
+  viralPush: 24,
+  image: 34,
+  event: 6,
   sellPctMax: 20,
 };
 
@@ -1468,9 +1470,13 @@ function MarketingKPICard({ posts }: { posts: Post[] }) {
     <div className="card">
       <h2>KPI แผนก Marketing — PPS Content System ({MONTHS_TH[now.getMonth()]} {now.getFullYear() + 543})</h2>
       <div className="meta" style={{ marginBottom: 12 }}>
-        เป้าหมาย Short Video ≥28 คลิป/เดือน (~7 คลิป/สัปดาห์ = Push 3 + Pull 3 + Sell 1, Push ต้องมี Viral ≥2 คลิป/สัปดาห์) · ตอนนี้อยู่สัปดาห์ที่ {weekOfMonth} ของเดือน
+        เป้าหมายรวม 120 คอนเทนต์/เดือน (~30/สัปดาห์) · Short Video 80 คลิป (~20/สัปดาห์ = Push 45% · Pull 35% · Sell 20%, Push มี Viral ≥6 คลิป/สัปดาห์) · ภาพ 34 · Event 6 · ตอนนี้อยู่สัปดาห์ที่ {weekOfMonth} ของเดือน
+      </div>
+      <div className="meta" style={{ marginBottom: 12, fontSize: 12 }}>
+        สมมติฐาน (รอปันยืนยัน): 120 รวมทุกประเภททุกช่องทาง แบ่งตามสัดส่วนเดิม วิดีโอ:ภาพ:Event = 28:12:2 · คลิปแบ่งรุ่นตามเดิม PORTA EV 45% · DARION 25% · MINI EV 25% · EKSION 5% (≈36/20/20/4 คลิป)
       </div>
       <div className="channel-breakdown">
+        <KpiTargetRow label="คอนเทนต์ทั้งหมด" actual={thisMonth.length} target={MARKETING_TARGETS.total} color="var(--text)" suffix=" ชิ้น" />
         <KpiTargetRow label="Short Video (รวม)" actual={videos.length} target={MARKETING_TARGETS.video} color="var(--danger)" suffix=" คลิป" />
         <KpiTargetRow label="↳ Push (Awareness)" actual={videoPush.length} target={MARKETING_TARGETS.videoPush} color="var(--accent)" suffix=" คลิป" />
         <KpiTargetRow label="↳ Pull (Authority)" actual={videoPull.length} target={MARKETING_TARGETS.videoPull} color="var(--info)" suffix=" คลิป" />
