@@ -41,7 +41,6 @@ import {
   Sparkles,
   Megaphone,
   Users,
-  Clapperboard,
   Building2,
   SlidersHorizontal,
   Bot,
@@ -167,12 +166,10 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'adsTeam', label: 'ทีม Ads · Alex · Beary', short: 'ADS', icon: Megaphone },
     ],
   },
-  {
-    id: 'TIKTOK',
-    label: 'TIKTOK · Content Pipeline',
-    section: 'AI_TEAM',
-    items: [{ id: 'tiktok', label: 'บันทึกการทำงาน', short: 'TIKTOK', icon: Clapperboard }],
-  },
+  // TIKTOK · Content Pipeline (บันทึกการทำงาน): ซ่อนเมนู 2 ธ.ค. 2569 (ปันสั่ง) — ปฏิทินโพสต์/สต็อกคลิปย้ายให้ ALMANAC ทำ
+  // โค้ด AgentReportPage + ข้อมูล tiktok-* ใน agent_reports ยังอยู่ ใส่กลับได้:
+  // { id: 'TIKTOK', label: 'TIKTOK · Content Pipeline', section: 'AI_TEAM',
+  //   items: [{ id: 'tiktok', label: 'บันทึกการทำงาน', short: 'TIKTOK', icon: Clapperboard }] },
   {
     id: 'LEADS',
     label: 'ลีด · ฝ่ายขาย',
