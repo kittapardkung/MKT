@@ -751,3 +751,18 @@ tr.clickable:hover{background:var(--accent-soft)}
 .at-prevmonth>summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;font-size:13.5px}
 .at-prevmonth>summary span{color:#4b5563}
 .at-prevmonth[open]>summary{margin-bottom:12px}
+
+/* การ์ดสัดส่วนคอนเทนต์ในหน้าแดชบอร์ด — ขนาดใหญ่ (ปันขอ 2 ธ.ค. 2569) */
+.mix-large .mix-grid{grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.mix-large .mix-box{padding:18px}
+.mix-large .mix-box-title{font-size:17px}
+.mix-large .mix-box-note{font-size:13px}
+.mix-large .mix-row{margin:14px 0}
+.mix-large .mix-row-top{font-size:15px}
+.mix-large .mix-label{min-width:90px}
+.mix-large .mix-status{font-size:12.5px;padding:2px 10px}
+.mix-large .mix-track{height:20px;border-radius:8px;margin-top:6px}
+.mix-large .mix-fill,.mix-large .mix-fill-done{border-radius:8px}
+.mix-large .mix-target{top:-4px;bottom:-4px;width:3px}
+.mix-large .mix-legend{font-size:13px}
+@media (max-width:640px){.mix-large .mix-grid{grid-template-columns:1fr}}
