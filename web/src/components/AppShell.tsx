@@ -267,6 +267,12 @@ export default function AppShell() {
   const [channelFilter, setChannelFilter] = useState('');
   const [rangePreset, setRangePreset] = useState<RangeValue>('month');
   const [dateFrom, setDateFrom] = useState('');
+  const [pickMonth, setPickMonth] = useState(() => {
+    const d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() - 2); // ค่าเริ่มต้น = 2 เดือนก่อน (เดือนที่แล้วมีตัวเลือกของมันเอง)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  });
   const [dateTo, setDateTo] = useState('');
 
   const [calendarCursor, setCalendarCursor] = useState(() => {
@@ -322,7 +328,10 @@ export default function AppShell() {
     reload();
   }, []);
 
-  const range = useMemo(() => getRange(rangePreset, dateFrom, dateTo), [rangePreset, dateFrom, dateTo]);
+  const range = useMemo(
+    () => getRange(rangePreset, rangePreset === 'pickMonth' ? pickMonth : dateFrom, dateTo),
+    [rangePreset, pickMonth, dateFrom, dateTo]
+  );
 
   const filteredPosts = useMemo(() => {
     if (!data) return [];
@@ -669,8 +678,14 @@ export default function AppShell() {
             <option value="week">สัปดาห์นี้</option>
             <option value="next15">15 วันถัดไป</option>
             <option value="next30">30 วันถัดไป</option>
+            <option value="lastMonth">เดือนที่แล้ว</option>
+            <option value="pickMonth">เลือกเดือนย้อนหลัง</option>
             <option value="custom">กำหนดเอง</option>
           </select>
+
+          <div className={`custom-range ${rangePreset === 'pickMonth' ? 'show' : ''}`}>
+            <input type="month" className="control" value={pickMonth} onChange={(e) => setPickMonth(e.target.value)} />
+          </div>
 
           <div className={`custom-range ${rangePreset === 'custom' ? 'show' : ''}`}>
             <input type="date" className="control" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
@@ -745,7 +760,7 @@ export default function AppShell() {
 
           {page === 'board' && <BoardPage posts={filteredPosts} onOpenPost={openPost} />}
 
-          {page === 'tablePage' && <TablePage posts={filteredPosts} onOpenPost={openPost} />}
+          {page === 'tablePage' && <TablePage posts={filteredPosts} rangeLabel={range.label} onOpenPost={openPost} />}
 
           {page === 'library' && (
             <LibraryPage
@@ -2039,11 +2054,12 @@ function BoardColumns({ posts, onOpenPost, ai }: { posts: Post[]; onOpenPost: (p
   );
 }
 
-function TablePage({ posts, onOpenPost }: { posts: Post[]; onOpenPost: (p: Post) => void }) {
+function TablePage({ posts, rangeLabel, onOpenPost }: { posts: Post[]; rangeLabel: string; onOpenPost: (p: Post) => void }) {
   const rows = [...posts].sort(sortPostDate);
   return (
     <>
       <h1>ตารางคอนเทนต์</h1>
+      <div className="period-label">ช่วงที่แสดง: {rangeLabel} · {posts.length} คอนเทนต์ · เลือกเดือนย้อนหลัง/กำหนดเองได้ที่ตัวกรองช่วงวันที่ด้านบน</div>
       {/* บันทึกการทำงาน (แทนหน้า TIKTOK ที่ซ่อน 2 ธ.ค. 2569) — นับจากรายการเดียวกับตารางนี้ ตามตัวกรองบน topbar */}
       <div style={{ marginBottom: 14 }}>
         <ContentMixCard posts={posts} />
