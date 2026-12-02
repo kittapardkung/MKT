@@ -536,7 +536,10 @@ const TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.'
 const bkkMonth = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7);
 const thMonth = (ym?: string) => (ym && /^\d{4}-\d{2}/.test(ym) ? `${TH_MON[+ym.slice(5, 7) - 1]} ${+ym.slice(0, 4) + 543}` : ym || '');
 // ตัวเลขอ้างอิงที่ทีม Ads เสนอ (ยังไม่ใช่งบอนุมัติ) — ลบ/เปลี่ยนเมื่อปันกำหนดงบจริง
-const MONTH_REF: Record<string, string> = { '2026-12': 'ทีม Ads เคยเสนอเพดาน ≈฿46,800 (เป็นตัวเลขอ้างอิง ยังไม่ใช่งบอนุมัติ)' };
+// เป้า/เพดานที่ปันกำหนดเอง (ไม่มี = แสดง "รอปันกำหนด")
+const MONTH_GOAL: Record<string, { leads: number; cap: number; daily: number; note: string }> = {
+  '2026-12': { leads: 150, cap: 23250, daily: 750, note: 'ปันกำหนด 2 ธ.ค.: เป้า 150 เบอร์ · งบ ฿750/วัน × 31 วัน' },
+};
 
 function NewMonthStrip({ month, CP, leads }: { month: string; CP: any; leads: Lead[] }) {
   // ลีดซื้อ = ลีดใน CRM ที่สร้างตั้งแต่วันที่ 1 ของเดือน และไม่มีคำว่า "เช่า" (นิยามเดียวกับทีม Ads)
@@ -547,6 +550,16 @@ function NewMonthStrip({ month, CP, leads }: { month: string; CP: any; leads: Le
   const spend = days.length ? days.reduce((t, d) => t + (d.spend || 0), 0) : null;
   const spendUntil = days.length ? days[days.length - 1].date : null;
   const cpl = isNum(spend) && buy > 0 ? spend / buy : null;
+  const G = MONTH_GOAL[month];
+  const dim = new Date(+month.slice(0, 4), +month.slice(5), 0).getDate();
+  const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+  const day = today.slice(0, 7) === month ? +today.slice(8, 10) : dim;
+  const paceLeads = G ? (G.leads * day) / dim : 0;
+  const needPerDay = G && day < dim ? Math.max(0, G.leads - buy) / (dim - day + 1) : null;
+  const cplTarget = G ? G.cap / G.leads : null;
+  const verdict = !G
+    ? null
+    : `${buy >= paceLeads ? 'ลีดตามแผน' : 'ลีดต่ำกว่าแผน'} (${n0(buy)} vs ควรได้ ≈${n0(Math.round(paceLeads))} ถึงวันที่ ${day})`;
   return (
     <div className="card at-goal">
       <div className="at-meter">
@@ -556,9 +569,13 @@ function NewMonthStrip({ month, CP, leads }: { month: string; CP: any; leads: Le
         </div>
         <div className="row">
           <span className="big">{n0(buy)}</span>
-          <span className="at-mute">/ เป้า รอปันกำหนด</span>
+          <span className="at-mute">/ เป้า {G ? `${n0(G.leads)} เบอร์` : 'รอปันกำหนด'}</span>
         </div>
-        <p className="foot">นับสดจาก CRM · ไม่นับลีดเช่า{rent ? ` (เช่า ${n0(rent)})` : ''}</p>
+        {G && <Bar pct={(buy / G.leads) * 100} color={C.phone} marker={(day / dim) * 100} />}
+        <p className="foot">
+          นับสดจาก CRM · ไม่นับลีดเช่า{rent ? ` (เช่า ${n0(rent)})` : ''}
+          {needPerDay != null ? ` · ต้องได้อีก ≈${needPerDay.toFixed(1)} เบอร์/วัน` : ''}
+        </p>
       </div>
       <div className="at-meter">
         <div className="row">
@@ -567,12 +584,28 @@ function NewMonthStrip({ month, CP, leads }: { month: string; CP: any; leads: Le
         </div>
         <div className="row">
           <span className="big">{baht(spend)}</span>
-          <span className="at-mute">/ เพดาน รอปันกำหนด</span>
+          <span className="at-mute">/ เพดาน {G ? baht(G.cap) : 'รอปันกำหนด'}</span>
         </div>
-        <p className="foot">ต้นทุน/ลีด {cpl == null ? '–' : baht(cpl)}{spendUntil ? ' · วันล่าสุดยังไม่จบวัน' : ''}</p>
+        {G && isNum(spend) && (
+          <Bar pct={(spend / G.cap) * 100} color={spend > (G.cap * day) / dim ? C.bad : C.spend} marker={(day / dim) * 100} />
+        )}
+        <p className="foot">
+          ต้นทุน/ลีด {cpl == null ? '–' : baht(cpl)}
+          {cplTarget != null ? ` (เป้า ≤${baht(cplTarget)})` : ''}
+          {G ? ` · งบตั้ง ${baht(G.daily)}/วัน` : ''}
+          {spendUntil ? ' · วันล่าสุดยังไม่จบวัน' : ''}
+        </p>
       </div>
       <p className="at-verdict">
-        <b>เดือนใหม่เริ่มนับแล้ว</b> — เป้าลีดและเพดานงบ {thMonth(month)} รอปันกำหนด{MONTH_REF[month] ? ` · ${MONTH_REF[month]}` : ''}
+        {G ? (
+          <>
+            <b>{verdict}</b> — {G.note}
+          </>
+        ) : (
+          <>
+            <b>เดือนใหม่เริ่มนับแล้ว</b> — เป้าลีดและเพดานงบ {thMonth(month)} รอปันกำหนด
+          </>
+        )}
       </p>
     </div>
   );
