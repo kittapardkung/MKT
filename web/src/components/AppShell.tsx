@@ -1403,16 +1403,15 @@ function LeadsTargetCard({ leads }: { leads: Lead[] }) {
   );
 }
 
-// เป้าปัน 2 ธ.ค. 2569: 120 คอนเทนต์/เดือน (สมมติฐาน: รวมทุกประเภท แบ่งตามสัดส่วนเดิม 28:12:2 รอปันยืนยัน)
+// เป้าปัน 2 ธ.ค. 2569: 120 คอนเทนต์/เดือน = วิดีโอ 86 + ภาพ 34 (Event ไม่นับในเป้า) · ปันยืนยันแล้ว
 const MARKETING_TARGETS = {
   total: 120,
-  video: 80,
-  videoPush: 36,
-  videoPull: 28,
-  videoSell: 16,
-  viralPush: 24,
+  video: 86,
+  videoPush: 39,
+  videoPull: 30,
+  videoSell: 17,
+  viralPush: 26,
   image: 34,
-  event: 6,
   sellPctMax: 20,
 };
 
@@ -1461,7 +1460,6 @@ function MarketingKPICard({ posts }: { posts: Post[] }) {
   const videoPull = videos.filter((p) => p.content_type === 'Pull');
   const videoSell = videos.filter((p) => p.content_type === 'Sell');
   const viralPush = videoPush.filter((p) => p.is_viral);
-  const events = thisMonth.filter((p) => p.content_type === 'Event');
   const sellAll = thisMonth.filter((p) => p.content_type === 'Sell').length;
   const sellPct = thisMonth.length ? Math.round((sellAll / thisMonth.length) * 100) : 0;
   const weekOfMonth = Math.ceil(now.getDate() / 7);
@@ -1470,10 +1468,10 @@ function MarketingKPICard({ posts }: { posts: Post[] }) {
     <div className="card">
       <h2>KPI แผนก Marketing — PPS Content System ({MONTHS_TH[now.getMonth()]} {now.getFullYear() + 543})</h2>
       <div className="meta" style={{ marginBottom: 12 }}>
-        เป้าหมายรวม 120 คอนเทนต์/เดือน (~30/สัปดาห์) · Short Video 80 คลิป (~20/สัปดาห์ = Push 45% · Pull 35% · Sell 20%, Push มี Viral ≥6 คลิป/สัปดาห์) · ภาพ 34 · Event 6 · ตอนนี้อยู่สัปดาห์ที่ {weekOfMonth} ของเดือน
+        เป้าหมายรวม 120 คอนเทนต์/เดือน (~30/สัปดาห์) · Short Video 86 คลิป (~21/สัปดาห์ = Push 45% · Pull 35% · Sell 20%, Push มี Viral ≥6 คลิป/สัปดาห์) · ภาพ 34 · Event ไม่นับในเป้า · ตอนนี้อยู่สัปดาห์ที่ {weekOfMonth} ของเดือน
       </div>
       <div className="meta" style={{ marginBottom: 12, fontSize: 12 }}>
-        สมมติฐาน (รอปันยืนยัน): 120 รวมทุกประเภททุกช่องทาง แบ่งตามสัดส่วนเดิม วิดีโอ:ภาพ:Event = 28:12:2 · คลิปแบ่งรุ่นตามเดิม PORTA EV 45% · DARION 25% · MINI EV 25% · EKSION 5% (≈36/20/20/4 คลิป)
+        ปันกำหนด 2 ธ.ค.: วิดีโอ 86 + ภาพ 34 = 120 · คลิปแบ่งรุ่น PORTA EV 45% · DARION 25% · MINI EV 25% · EKSION 5% (≈39/22/21/4 คลิป)
       </div>
       <div className="channel-breakdown">
         <KpiTargetRow label="คอนเทนต์ทั้งหมด" actual={thisMonth.length} target={MARKETING_TARGETS.total} color="var(--text)" suffix=" ชิ้น" />
@@ -1483,7 +1481,6 @@ function MarketingKPICard({ posts }: { posts: Post[] }) {
         <KpiTargetRow label="↳ Sell (ปิดการขาย)" actual={videoSell.length} target={MARKETING_TARGETS.videoSell} color="var(--warning)" suffix=" คลิป" />
         <KpiTargetRow label="↳ Viral Content ใน Push" actual={viralPush.length} target={MARKETING_TARGETS.viralPush} color="var(--purple)" suffix=" คลิป" />
         <KpiTargetRow label="Image Content" actual={images.length} target={MARKETING_TARGETS.image} color="var(--success)" suffix=" ภาพ" />
-        <KpiTargetRow label="Event / Test Drive" actual={events.length} target={MARKETING_TARGETS.event} color="var(--teal)" suffix=" งาน" />
       </div>
       <div className="notice" style={{ marginTop: 14 }}>
         สัดส่วน Sell เดือนนี้: <strong>{sellPct}%</strong> ของคอนเทนต์ทั้งหมด ({sellAll}/{thisMonth.length}) —
@@ -1570,7 +1567,7 @@ function FormatPieChart({ posts }: { posts: Post[] }) {
 
 // สัดส่วนคอนเทนต์ (แทนการ์ดหน้า TIKTOK ที่ซ่อน 2 ธ.ค. 2569) — อยู่หน้าแดชบอร์ด (ปันเลือก) คำนวณสดจากตาราง posts ตามช่วงที่เลือก
 // ไม่มีใครต้องอัปเดตมือ · เป้า PPS 45/35/20 · เป้ารุ่นต่อเดือน PORTA 45 · DARION 25 · MINI EV 25 · EKSION 5
-// เป้าจำนวน (2 ธ.ค. 2569): รวม 120 ชิ้น/เดือน = MARKETING_TARGETS.total · PPS คิดจาก 120 − Event 6 = 114 ชิ้น
+// เป้าจำนวน (2 ธ.ค. 2569): รวม 120 ชิ้น/เดือน = MARKETING_TARGETS.total · PPS คิดจาก 120 ชิ้น (Event ไม่นับ)
 const goalOf = (base: number, pct: number) => Math.round((base * pct) / 100);
 const PPS_TARGETS: { label: 'Push' | 'Pull' | 'Sell'; target: number }[] = [
   { label: 'Push', target: 45 },
@@ -1593,10 +1590,10 @@ function ContentMixCard({ posts }: { posts: Post[] }) {
     const events = posts.filter((p) => p.content_type === 'Event').length;
     const pps: MixGroup = {
       title: 'PPS (Push / Pull / Sell)',
-      note: `เป้า 45 / 35 / 20 ของ ${MARKETING_TARGETS.total - MARKETING_TARGETS.event} ชิ้น/เดือน (120 ไม่รวม Event)${noType ? ` · ยังไม่ระบุประเภท ${noType} ชิ้น` : ''}${events ? ` · Event ${events} ชิ้น (ไม่นับ)` : ''}`,
+      note: `เป้า 45 / 35 / 20 ของ ${MARKETING_TARGETS.total} ชิ้น/เดือน${noType ? ` · ยังไม่ระบุประเภท ${noType} ชิ้น` : ''}${events ? ` · Event ${events} ชิ้น (ไม่นับ)` : ''}`,
       items: PPS_TARGETS.map((t) => {
         const list = ppsPosts.filter((p) => p.content_type === t.label);
-        return { label: t.label, target: t.target, goal: goalOf(MARKETING_TARGETS.total - MARKETING_TARGETS.event, t.target), count: list.length, done: list.filter(isDone).length };
+        return { label: t.label, target: t.target, goal: goalOf(MARKETING_TARGETS.total, t.target), count: list.length, done: list.filter(isDone).length };
       }),
     };
     const modelOf = (p: Post) => {
@@ -1617,11 +1614,10 @@ function ContentMixCard({ posts }: { posts: Post[] }) {
     const pctOf = (n: number) => Math.round((n / T.total) * 100);
     const kinds: MixGroup = {
       title: `ประเภทคอนเทนต์ (เป้ารวม ${T.total} ชิ้น/เดือน)`,
-      note: 'สมมติฐาน รอปันยืนยัน: แบ่งตามสัดส่วนเดิม วิดีโอ:ภาพ:Event = 28:12:2',
+      note: 'ปันกำหนด: วิดีโอ 86 + ภาพ 34 · Event ไม่นับในเป้า',
       items: [
         { label: 'วิดีโอสั้น', goal: T.video, target: pctOf(T.video), list: posts.filter((p) => p.format === 'วิดีโอ' && p.content_type !== 'Event') },
         { label: 'ภาพ', goal: T.image, target: pctOf(T.image), list: posts.filter((p) => (p.format || 'ภาพ') === 'ภาพ' && p.content_type !== 'Event') },
-        { label: 'Event / Test Drive', goal: T.event, target: pctOf(T.event), list: posts.filter((p) => p.content_type === 'Event') },
       ].map((k) => ({ label: k.label, goal: k.goal, target: k.target, count: k.list.length, done: k.list.filter(isDone).length })),
     };
     return [kinds, pps, models];
