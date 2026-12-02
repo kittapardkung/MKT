@@ -1570,6 +1570,8 @@ function FormatPieChart({ posts }: { posts: Post[] }) {
 
 // สัดส่วนคอนเทนต์ (แทนการ์ดหน้า TIKTOK ที่ซ่อน 2 ธ.ค. 2569) — อยู่หน้าแดชบอร์ด (ปันเลือก) คำนวณสดจากตาราง posts ตามช่วงที่เลือก
 // ไม่มีใครต้องอัปเดตมือ · เป้า PPS 45/35/20 · เป้ารุ่นต่อเดือน PORTA 45 · DARION 25 · MINI EV 25 · EKSION 5
+// เป้าจำนวน (2 ธ.ค. 2569): รวม 120 ชิ้น/เดือน = MARKETING_TARGETS.total · PPS คิดจาก 120 − Event 6 = 114 ชิ้น
+const goalOf = (base: number, pct: number) => Math.round((base * pct) / 100);
 const PPS_TARGETS: { label: 'Push' | 'Pull' | 'Sell'; target: number }[] = [
   { label: 'Push', target: 45 },
   { label: 'Pull', target: 35 },
@@ -1591,10 +1593,10 @@ function ContentMixCard({ posts }: { posts: Post[] }) {
     const events = posts.filter((p) => p.content_type === 'Event').length;
     const pps: MixGroup = {
       title: 'PPS (Push / Pull / Sell)',
-      note: `เป้า 45 / 35 / 20${noType ? ` · ยังไม่ระบุประเภท ${noType} ชิ้น` : ''}${events ? ` · Event ${events} ชิ้น (ไม่นับ)` : ''}`,
+      note: `เป้า 45 / 35 / 20 ของ ${MARKETING_TARGETS.total - MARKETING_TARGETS.event} ชิ้น/เดือน (120 ไม่รวม Event)${noType ? ` · ยังไม่ระบุประเภท ${noType} ชิ้น` : ''}${events ? ` · Event ${events} ชิ้น (ไม่นับ)` : ''}`,
       items: PPS_TARGETS.map((t) => {
         const list = ppsPosts.filter((p) => p.content_type === t.label);
-        return { label: t.label, target: t.target, count: list.length, done: list.filter(isDone).length };
+        return { label: t.label, target: t.target, goal: goalOf(MARKETING_TARGETS.total - MARKETING_TARGETS.event, t.target), count: list.length, done: list.filter(isDone).length };
       }),
     };
     const modelOf = (p: Post) => {
@@ -1605,20 +1607,31 @@ function ContentMixCard({ posts }: { posts: Post[] }) {
     const noModel = withModel.filter((x) => !x.m).length;
     const models: MixGroup = {
       title: 'สัดส่วนรุ่น',
-      note: `เป้าต่อเดือน 45 / 25 / 25 / 5${noModel ? ` · ไม่ระบุรุ่น ${noModel} ชิ้น (ไม่นับ)` : ''}`,
+      note: `เป้าต่อเดือน 45 / 25 / 25 / 5 ของ ${MARKETING_TARGETS.total} ชิ้น${noModel ? ` · ไม่ระบุรุ่น ${noModel} ชิ้น (ไม่นับ)` : ''}`,
       items: MODEL_TARGETS.map((t) => {
         const list = withModel.filter((x) => x.m === t.label).map((x) => x.p);
-        return { label: t.label, target: t.target, count: list.length, done: list.filter(isDone).length };
+        return { label: t.label, target: t.target, goal: goalOf(MARKETING_TARGETS.total, t.target), count: list.length, done: list.filter(isDone).length };
       }),
     };
-    return [pps, models];
+    const T = MARKETING_TARGETS;
+    const pctOf = (n: number) => Math.round((n / T.total) * 100);
+    const kinds: MixGroup = {
+      title: `ประเภทคอนเทนต์ (เป้ารวม ${T.total} ชิ้น/เดือน)`,
+      note: 'สมมติฐาน รอปันยืนยัน: แบ่งตามสัดส่วนเดิม วิดีโอ:ภาพ:Event = 28:12:2',
+      items: [
+        { label: 'วิดีโอสั้น', goal: T.video, target: pctOf(T.video), list: posts.filter((p) => p.format === 'วิดีโอ' && p.content_type !== 'Event') },
+        { label: 'ภาพ', goal: T.image, target: pctOf(T.image), list: posts.filter((p) => (p.format || 'ภาพ') === 'ภาพ' && p.content_type !== 'Event') },
+        { label: 'Event / Test Drive', goal: T.event, target: pctOf(T.event), list: posts.filter((p) => p.content_type === 'Event') },
+      ].map((k) => ({ label: k.label, goal: k.goal, target: k.target, count: k.list.length, done: k.list.filter(isDone).length })),
+    };
+    return [kinds, pps, models];
   }, [posts]);
 
   return (
     <div className="card mix-large" style={{ padding: 20 }}>
       <div className="card-title" style={{ fontWeight: 700, fontSize: 18, marginBottom: 4 }}>สัดส่วนคอนเทนต์เทียบเป้า</div>
       <div className="meta" style={{ marginBottom: 14, fontSize: 13 }}>
-        นับจากปฏิทินคอนเทนต์ในช่วงที่เลือก ({posts.length} ชิ้น) · แถบเข้ม = อนุมัติแล้ว/เผยแพร่แล้ว · เส้นดำ = เป้า · อัปเดตอัตโนมัติ
+        นับจากปฏิทินคอนเทนต์ในช่วงที่เลือก ({posts.length} ชิ้น / เป้า {MARKETING_TARGETS.total} ชิ้น/เดือน) · แถบเข้ม = อนุมัติแล้ว/เผยแพร่แล้ว · เส้นดำ = เป้า · อัปเดตอัตโนมัติ
       </div>
       <MixDashboard groups={groups} />
     </div>
