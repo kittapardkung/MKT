@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import type { Lead } from '@/lib/types';
 import { MONTHS_TH, parseDate, ymd } from '@/lib/date-utils';
 
@@ -265,7 +265,7 @@ function BySalesCard({ leads }: { leads: Lead[] }) {
   );
 }
 
-export default function LeadsOverviewPage({ leads }: { leads: Lead[] }) {
+export default function LeadsOverviewPage({ leads, targetCard }: { leads: Lead[]; targetCard?: ReactNode }) {
   const now = useMemo(() => new Date(), []);
   const monthStart = useMemo(() => new Date(now.getFullYear(), now.getMonth(), 1), [now]);
   const total = leads.length;
@@ -328,6 +328,8 @@ export default function LeadsOverviewPage({ leads }: { leads: Lead[] }) {
       <div className="meta" style={{ marginBottom: 14 }}>
         สรุปทั้งเชิงปริมาณ (สถานะ/ความสนใจ/เซล) และเชิงคุณภาพ (คอมเมนต์เซลล์) จากข้อมูลลีดทั้งหมดที่ซิงก์ไว้ — ไม่ได้กรองตามช่วงวันที่ของ topbar
       </div>
+
+      {targetCard && <div style={{ marginBottom: 14 }}>{targetCard}</div>}
 
       <div className="kpi-row" style={{ marginBottom: 14 }}>
         <div className="card kpi-cell">
