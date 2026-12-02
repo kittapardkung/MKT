@@ -304,7 +304,7 @@ function mixStatus(actual: number, target: number) {
   return diff > 0 ? { cls: 'mix-over', text: `เกิน ${Math.round(diff)}%` } : { cls: 'mix-under', text: `ขาด ${Math.round(-diff)}%` };
 }
 
-function MixDashboard({ groups }: { groups: MixGroup[] }) {
+export function MixDashboard({ groups }: { groups: MixGroup[] }) {
   return (
     <div className="mix-grid">
       {groups.map((g, gi) => {
