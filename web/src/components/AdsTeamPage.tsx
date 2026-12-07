@@ -407,7 +407,7 @@ const TABS: [string, string, LucideIcon, string][] = [
   ['overview', 'ภาพรวม', LayoutDashboard, 'ภาพรวม'],
   ['perf', 'ผลรายแคมเปญ', ChartColumn, 'แคมเปญ'],
   ['alex', 'Alex · วิเคราะห์', ChartLine, 'Alex'],
-  ['beary', 'Beary · งบ & ข้อเสนอ', Wallet, 'Beary'],
+  ['beary', 'Beary · งบ & การแก้ไขโฆษณา', Wallet, 'Beary'],
   ['susan', 'Susan · ไอเดีย & กลุ่มเป้าหมาย', Lightbulb, 'Susan'],
   ['learn', 'เรียนรู้', GraduationCap, 'เรียนรู้'],
   ['log', 'บันทึก', ScrollText, 'บันทึก'],
@@ -465,7 +465,7 @@ export default function AdsTeamPage({ initial, reports = [], leads = [] }: { ini
       </div>
     );
 
-  const pending = PROPS.filter((p) => p.status === 'pending').length;
+  const pending = 0; // ปันสั่ง 7 ธ.ค. 2569: Beary ทำงานเอง 100% ไม่มีคิวรออนุมัติแล้ว
   const nowMonth = bkkMonth();
   const newMonth = !!R.month && nowMonth > R.month && R.goal?.month !== nowMonth;
   return (
@@ -668,7 +668,7 @@ function Overview({ R, PROPS, go, cards, leads }: { R: any; PROPS: any[]; go: (k
     g = R.goal || {};
   const [range, setRange] = useState<'45' | 'all'>('45');
   const daily: any[] = (R.daily || []).slice(range === '45' ? -45 : 0);
-  const pend = PROPS.filter((p) => p.status === 'pending').slice(0, 4);
+  const pend = bearyDone(PROPS).slice(0, 4);
   return (
     <>
       {R.dec_notice && (
@@ -690,7 +690,7 @@ function Overview({ R, PROPS, go, cards, leads }: { R: any; PROPS: any[]; go: (k
         <Kpi l="ลีดซื้อ / เช่า" v={`${n0(m.leads_buy)} / ${n0(m.leads_rent)}`} />
         <Kpi l="ร้อนซื้อ" v={`${n0(m.hot_buy)}${g.nov?.hot_buy ? ' / ' + g.nov.hot_buy : ''}`} />
         <Kpi l="งบหาเบอร์ (MSG)" v={baht(m.msg_spend)} />
-        <Kpi l="ข้อเสนอรออนุมัติ" v={String(PROPS.filter((p) => p.status === 'pending').length)} />
+        <Kpi l="Beary แก้ไข 7 วัน" v={String(bearyDone(PROPS).filter((p) => Date.now() - actTime(p) < 7 * 864e5).length)} />
       </div>
       {m.note_today && <p className="at-snote">{m.note_today}</p>}
       <Card45 c={cards.alex} leads={leads} />
@@ -749,24 +749,27 @@ function Overview({ R, PROPS, go, cards, leads }: { R: any; PROPS: any[]; go: (k
       </Panel>
 
       <Panel>
-        <Agent code="BE" name="Beary · คิวอนุมัติใน Artifact" />
+        <Agent code="BE" name="Beary · การแก้ไขโฆษณาล่าสุด" />
         {pend.length ? (
           <ul className="at-list">
             {pend.map((p) => (
               <li key={p.id}>
-                <Pill tone="warn">{p.kind === 'budget' ? 'งบ' : p.kind === 'pause' ? 'หยุด' : p.kind}</Pill>
+                <Pill tone={p.status === 'failed' ? 'bad' : 'solid'}>{kindLabel(p.kind)}</Pill>
                 <div>
                   {p.target_name}
-                  <div className="at-meta">{p.to_value}</div>
+                  <div className="at-meta">
+                    {thDateTime(p.applied_at || p.created)}
+                    {p.from_value || p.to_value ? ` · ${p.from_value || ''}${p.from_value && p.to_value ? ' → ' : ''}${p.to_value || ''}` : ''}
+                  </div>
                 </div>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="at-note">ไม่มีรายการค้าง</p>
+          <p className="at-note">ยังไม่มีการแก้ไขที่บันทึกไว้</p>
         )}
         <button className="btn" style={{ marginTop: 10 }} onClick={() => go('beary')}>
-          ไปหน้าข้อเสนอ
+          ดูสรุปการแก้ไขทั้งหมด
         </button>
       </Panel>
 
@@ -1223,13 +1226,32 @@ const KNOWN_PROP = new Set([
   'id', 'agent', 'kind', 'level', 'target_id', 'target_name', 'campaign_name', 'adset_name', 'from_value', 'to_value', 'reason', 'impact', 'apply_note', 'status',
   'created', 'decided_at', 'applied_at', 'for_date', 'priority', 'baseline', 'expected', 'verdict', 'verdict_note', 'early_check', 'review_3d_at', 'review_7d_at', 'lesson_ids', 'caution',
 ]);
+// ปันสั่ง 7 ธ.ค. 2569: Beary ลงมือแก้โฆษณาเองภายใต้ KPI/เพดาน → หน้านี้เป็น "สรุปการแก้ไข" ไม่ใช่คิวอนุมัติ
+const KIND_TXT: Record<string, string> = {
+  budget: 'ปรับงบรายวัน',
+  budget_up: 'เพิ่มงบ',
+  budget_down: 'ลดงบ',
+  pause: 'หยุดชั่วคราว',
+  resume: 'เปิดกลับ',
+  add_ad: 'เพิ่มชิ้นโฆษณา',
+  new_ad: 'เพิ่มชิ้นโฆษณา',
+  create_ad: 'เพิ่มชิ้นโฆษณา',
+  remove_ad: 'ลดชิ้นโฆษณา',
+  pause_ad: 'ลดชิ้นโฆษณา',
+  targeting: 'ปรับกลุ่มเป้าหมาย/พื้นที่',
+  extend: 'ยืดเวลา',
+};
+const kindLabel = (k: string) => KIND_TXT[k] || k || 'แก้ไข';
+const actTime = (p: any) => new Date(p.applied_at || p.decided_at || p.created || 0).getTime() || 0;
+// รายการที่ Beary ลงมือแล้ว (สำเร็จ/ไม่สำเร็จ) เรียงใหม่สุดก่อน
+const bearyDone = (P: any[]) => P.filter((p) => p.status === 'applied' || p.status === 'failed').sort((a, b) => actTime(b) - actTime(a));
 function BearyTab({ R, PROPS, cards, leads }: { R: any; PROPS: any[]; cards: Cards; leads: Lead[] }) {
   const a = R.agent2 || {};
-  const [f, setF] = useState('pending');
+  const [f, setF] = useState('applied');
   const [q, setQ] = useState('');
   const [limit, setLimit] = useState(30);
   const cnt = (s: string) => PROPS.filter((p) => s === 'all' || p.status === s).length;
-  const shown = PROPS.filter((p) => (f === 'all' || p.status === f) && (!q || JSON.stringify(p).includes(q)));
+  const shown = PROPS.filter((p) => (f === 'all' || p.status === f) && (!q || JSON.stringify(p).includes(q))).sort((a, b) => actTime(b) - actTime(a));
   const planKeys = Object.keys(a).filter((k) => /^plan_/.test(k)).sort().reverse();
   return (
     <>
@@ -1259,16 +1281,14 @@ function BearyTab({ R, PROPS, cards, leads }: { R: any; PROPS: any[]; cards: Car
         </Panel>
       )}
       <Panel
-        title={`คิวอนุมัติใน Artifact (${PROPS.length})`}
+        title={`สรุปการแก้ไขโฆษณาที่ Beary ดำเนินการ (${bearyDone(PROPS).length})`}
         right={
           <div className="at-filters">
             {(
               [
-                ['pending', 'รออนุมัติ'],
-                ['approved', 'อนุมัติแล้ว'],
                 ['applied', 'ทำแล้ว'],
-                ['rejected', 'ไม่อนุมัติ'],
-                ['all', 'ทั้งหมด'],
+                ['failed', 'ไม่สำเร็จ'],
+                ['all', 'ทั้งหมด (รวมข้อเสนอเก่า)'],
               ] as const
             ).map(([k, l]) => (
               <button key={k} aria-pressed={f === k} onClick={() => setF(k)}>
@@ -1278,12 +1298,13 @@ function BearyTab({ R, PROPS, cards, leads }: { R: any; PROPS: any[]; cards: Car
           </div>
         }
       >
-        <input className="at-search" placeholder="ค้นหา เช่น PORTA, Darion, 20261201" value={q} onChange={(e) => setQ(e.target.value)} />
+        <p className="at-note">Beary ลงมือแก้โฆษณาเองตาม KPI (ปันสั่ง 7 ธ.ค. 2569) · เพดาน ฿750/วัน · ทุกรายการมี วัน/เวลา · สิ่งที่ทำ · เหตุผล · ก่อน → หลัง · ผล</p>
+        <input className="at-search" placeholder="ค้นหา เช่น PORTA, Darion, 20261207" value={q} onChange={(e) => setQ(e.target.value)} />
         {!shown.length && <p className="at-note">ไม่มีรายการในหมวดนี้</p>}
         <div className="at-stack">
           {shown.slice(0, limit).map((p) => {
             const [lbl, t] = STATUS_TXT[p.status] || [p.status, 'mute'];
-            const kindTxt: string = ({ budget: 'ปรับงบรายวัน', pause: 'หยุดชั่วคราว', targeting: 'ปรับกลุ่มเป้าหมาย/พื้นที่', resume: 'เปิดกลับ' } as any)[p.kind] || p.kind;
+            const kindTxt: string = kindLabel(p.kind);
             const extra = Object.fromEntries(Object.entries(p).filter(([k]) => !KNOWN_PROP.has(k)));
             const v = VERDICT[p.verdict];
             return (
@@ -1291,7 +1312,7 @@ function BearyTab({ R, PROPS, cards, leads }: { R: any; PROPS: any[]; cards: Car
                 <div className="hd">
                   <div>
                     <div className="at-kind">
-                      {p.id} · {kindTxt} · {p.level === 'ad' ? 'ชิ้นงาน' : p.level === 'adset' ? 'ชุดโฆษณา' : p.level === 'account' ? 'ทั้งบัญชี' : 'แคมเปญ'} · สำหรับ {thDate(p.for_date)}
+                      {thDateTime(p.applied_at || p.created)} · {kindTxt} · {p.level === 'ad' ? 'ชิ้นงาน' : p.level === 'adset' ? 'ชุดโฆษณา' : p.level === 'account' ? 'ทั้งบัญชี' : 'แคมเปญ'} · สำหรับ {thDate(p.for_date)}
                     </div>
                     <div className="tg">{p.target_name}</div>
                     {p.campaign_name && (
@@ -1310,13 +1331,13 @@ function BearyTab({ R, PROPS, cards, leads }: { R: any; PROPS: any[]; cards: Car
                     {p.to_value && <span className="to">{p.to_value}</span>}
                   </div>
                 )}
-                {p.reason && <p className="at-why">{p.reason}</p>}
+                {p.reason && <p className="at-why">เหตุผล: {p.reason}</p>}
                 {p.impact && <p className="at-impact">{typeof p.impact === 'string' ? p.impact : JSON.stringify(p.impact)}</p>}
                 {p.apply_note && <p className="at-note">{p.apply_note}</p>}
                 {(p.baseline || p.expected || p.verdict) && (
                   <div className="at-lb">
                     <div className="hd2">
-                      <span className="at-mute">ผลที่เรียนรู้</span>
+                      <span className="at-mute">ผล</span>
                       {v && <Pill tone={v[1]}>{v[0]}</Pill>}
                     </div>
                     {p.baseline && <Row l="ก่อนปรับ" v={typeof p.baseline === 'object' ? <AnyView v={p.baseline} /> : p.baseline} />}
@@ -1335,7 +1356,7 @@ function BearyTab({ R, PROPS, cards, leads }: { R: any; PROPS: any[]; cards: Car
                   </details>
                 )}
                 <p className="at-note">
-                  เสนอ {thDateTime(p.created)}
+                  {p.id} · บันทึก {thDateTime(p.created)}
                   {p.decided_at ? ` · ตัดสินใจ ${thDateTime(p.decided_at)}` : ''}
                   {p.applied_at ? ` · ทำจริง ${thDateTime(p.applied_at)}` : ''}
                 </p>
