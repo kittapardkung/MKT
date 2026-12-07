@@ -766,3 +766,16 @@ tr.clickable:hover{background:var(--accent-soft)}
 .mix-large .mix-target{top:-4px;bottom:-4px;width:3px}
 .mix-large .mix-legend{font-size:13px}
 @media (max-width:640px){.mix-large .mix-grid{grid-template-columns:1fr}}
+
+/* ทีม Ads · กลุ่มเป้าหมายโฆษณา */
+.au-title{display:inline-flex;align-items:center;gap:8px}
+.au-title i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.au-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 18px}
+.au-grid>div{display:grid;gap:4px;align-content:start;min-width:0}
+.au-chips{display:flex;flex-wrap:wrap;gap:6px}
+.au-chip{font-size:12.5px;background:var(--gray-soft);border-radius:999px;padding:2px 10px}
+.au-tablewrap{overflow-x:auto;margin-top:4px}
+.au-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.au-table th,.au-table td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.au-table th{color:var(--muted);font-weight:500;font-size:11.5px}
+.au-table th:first-child,.au-table td.nm{text-align:left;white-space:normal;min-width:160px}

@@ -195,6 +195,27 @@ async function main() {
     if (error) throw error;
     console.log(`ADS TEAM (Meta campaigns): sync 1 row · ข้อมูลถึง ${adsCampaigns.data_until}`);
   }
+  // กลุ่มเป้าหมายโฆษณาจริงจาก Meta (อ่านอย่างเดียว) → หน้า ทีม Ads แท็บ "กลุ่มเป้าหมายโฆษณา"
+  const adsAudiences = readJsonIfExists(join(DATA_DIR, 'ads-audiences.json'));
+  if (adsAudiences) {
+    const { error } = await supabase.from('agent_reports').upsert(
+      [
+        {
+          id: 'adsteam-audiences',
+          agent: 'ADS',
+          section: 'adsteam_audiences',
+          title: 'กลุ่มเป้าหมายโฆษณา (Meta)',
+          body: adsAudiences.updated_at || '',
+          data: { kind: 'adsteam', source: adsAudiences.source, exported_at: adsAudiences.updated_at, payload: adsAudiences },
+          sort_order: 906,
+          updated_at: new Date().toISOString(),
+        },
+      ],
+      { onConflict: 'id' }
+    );
+    if (error) throw error;
+    console.log(`ADS TEAM (Meta audiences): sync 1 row · ${adsAudiences.adsets?.length || 0} ชุดโฆษณา`);
+  }
   // ALMANAC เขียนการ์ดของตัวเอง (almanac-*) ลง Supabase ทุกรอบ 19:37 ตั้งแต่ 1 ธ.ค. 2569 → ห้ามซิงก์ almanac.json ทับ
   if (almanac) console.log('ALMANAC: ข้าม (ALMANAC อัปเดตการ์ดเองใน Supabase · almanac.json เป็นสำเนาเก่า)');
   // TIKTOK: ตั้งแต่ 1 ธ.ค. 2569 แต่ละทีมแก้การ์ดของตัวเองตรงในแอป (X11 · E130 · S41) — edit = pipeline/บรีฟ/แดชบอร์ด · Susan = ลำดับคลิป/รายงาน/สิ่งที่รอปัน
