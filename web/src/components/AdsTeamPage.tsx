@@ -467,15 +467,31 @@ export default function AdsTeamPage({ initial, reports = [], leads = [] }: { ini
 
   const pending = 0; // ปันสั่ง 7 ธ.ค. 2569: Beary ทำงานเอง 100% ไม่มีคิวรออนุมัติแล้ว
   const nowMonth = bkkMonth();
-  const newMonth = !!R.month && nowMonth > R.month && R.goal?.month !== nowMonth;
+  // ตัวเลข mtd ของรายงานเป็นของเดือนก่อน (เช่น ทีม Ads ตั้งเป้า ธ.ค. แล้วแต่ mtd ยังเป็น พ.ย.)
+  // → แสดงเดือนปัจจุบันแบบนับสด (CRM + Meta) และย้ายตัวเลขเดือนก่อนไปไว้ในกล่องปิดเดือนที่ติดป้ายชัด
+  const mtdMonth: string = R.mtd?.month || R.month || '';
+  const staleMtd = !!mtdMonth && mtdMonth < nowMonth;
+  const newMonth = staleMtd || (!!R.month && nowMonth > R.month && R.goal?.month !== nowMonth);
+  const prevMonth = staleMtd ? mtdMonth : R.month;
+  const cpk = R.mtd?.checkpoint || {};
+  const prevGoal = staleMtd
+    ? { phones: cpk.leads_buy, budget_cap: R.mtd?.cap ?? cpk.spend_max, phones_label: `ลีดซื้อ ${thMonth(mtdMonth)}` }
+    : R.goal;
+  const G = MONTH_GOAL[nowMonth];
+  const cpUntil: string | undefined = CP?.daily_total?.length ? CP.daily_total[CP.daily_total.length - 1].date : undefined;
   return (
     <div className="at-wrap">
       <div className="agent-header agent-ads">
         <span className="agent-badge">ADS</span>
         <div>
-          <h1 style={{ margin: 0 }}>{newMonth ? `ทีม Ads · ${thMonth(nowMonth)} · เป้ารอปันกำหนด` : R.goal?.title || 'ทีม Ads · ฉบับเต็ม'}</h1>
+          <h1 style={{ margin: 0 }}>{newMonth
+              ? G
+                ? `เป้า ${TH_MON[+nowMonth.slice(5) - 1]} ${n0(G.leads)} ลีดซื้อ · งบไม่เกิน ${baht(G.cap)} (${baht(G.daily)}/วัน)`
+                : `ทีม Ads · ${thMonth(nowMonth)} · เป้ารอปันกำหนด`
+              : R.goal?.title || 'ทีม Ads · ฉบับเต็ม'}</h1>
           <div className="meta">
-            อัปเดต {thDateTime(R.generated_at)} · ข้อมูลโฆษณาถึง {thDate(R.data_until)} · ลีดจาก {R.sources?.sheet || '–'} ·{' '}
+            อัปเดต {thDateTime(R.generated_at)} · ข้อมูลโฆษณาถึง {thDate(newMonth && cpUntil ? cpUntil : R.data_until)} · ลีดจาก{' '}
+            {newMonth ? `Supabase crm (นับสดตั้งแต่ 1 ${TH_MON[+nowMonth.slice(5) - 1]})` : R.sources?.sheet || '–'} ·{' '}
             {R.run_type === 'scheduled' ? 'รอบอัตโนมัติ' : 'รอบสั่งงานเอง'} ·{' '}
             <a href={source} target="_blank" rel="noopener noreferrer">
               เปิด Artifact ↗
@@ -489,12 +505,12 @@ export default function AdsTeamPage({ initial, reports = [], leads = [] }: { ini
           <NewMonthStrip month={nowMonth} CP={CP} leads={leads} />
           <details className="card at-prevmonth">
             <summary>
-              <b>สรุปปิดเดือน {thMonth(R.month)}</b>
+              <b>สรุปปิดเดือน {thMonth(prevMonth)} (เดือนที่แล้ว)</b>
               <span>
-                {R.goal?.phones_label || 'ลีดซื้อ'} {n0(R.mtd?.phones ?? R.mtd?.leads_buy)}/{n0(R.goal?.phones)} · งบ {baht(R.mtd?.spend)}/{baht(R.goal?.budget_cap)} · {baht(R.mtd?.cpl)}/ลีด
+                {prevGoal?.phones_label || 'ลีดซื้อ'} {n0(R.mtd?.phones ?? R.mtd?.leads_buy)}/{n0(prevGoal?.phones)} · งบ {baht(R.mtd?.spend)}/{baht(prevGoal?.budget_cap)} · {baht(R.mtd?.cpl)}/ลีด
               </span>
             </summary>
-            <GoalStrip R={R} bare />
+            <GoalStrip R={R} bare goal={prevGoal} month={prevMonth} />
           </details>
         </>
       ) : (
@@ -513,7 +529,7 @@ export default function AdsTeamPage({ initial, reports = [], leads = [] }: { ini
       </nav>
 
       <section className="at-sec">
-        {tab === 'overview' && <Overview R={R} PROPS={PROPS} go={pick} cards={cards} leads={leads} />}
+        {tab === 'overview' && <Overview R={R} PROPS={PROPS} go={pick} cards={cards} leads={leads} oldMonth={staleMtd ? mtdMonth : undefined} />}
         {tab === 'perf' && <Perf P={CP || P} />}
         {tab === 'alex' && <AlexTab R={R} cards={cards} leads={leads} />}
         {tab === 'beary' && <BearyTab R={R} PROPS={PROPS} cards={cards} leads={leads} />}
@@ -611,9 +627,9 @@ function NewMonthStrip({ month, CP, leads }: { month: string; CP: any; leads: Le
   );
 }
 
-function GoalStrip({ R, bare }: { R: any; bare?: boolean }) {
+function GoalStrip({ R, bare, goal, month }: { R: any; bare?: boolean; goal?: any; month?: string }) {
   const m = R.mtd || {},
-    g = R.goal || {};
+    g = goal || R.goal || {};
   const phones = m.phones ?? m.leads_buy;
   const expected = m.day && m.days_in_month ? (m.day / m.days_in_month) * 100 : undefined;
   const spendOver = isNum(m.spend) && isNum(g.budget_cap) && m.day && m.days_in_month && m.spend > (g.budget_cap * m.day) / m.days_in_month;
@@ -628,7 +644,7 @@ function GoalStrip({ R, bare }: { R: any; bare?: boolean }) {
       <div className="at-meter">
         <div className="row">
           <p className="at-eyebrow">{g.phones_label || 'ลีดที่ได้'}</p>
-          <span className="at-mute">ต้องการอีก {n0(m.phones_needed)}</span>
+          <span className="at-mute">{m.days_left === 0 ? 'ขาดเป้า' : 'ต้องการอีก'} {n0(m.phones_needed)}</span>
         </div>
         <div className="row">
           <span className="big">{n0(phones)}</span>
@@ -639,7 +655,7 @@ function GoalStrip({ R, bare }: { R: any; bare?: boolean }) {
       </div>
       <div className="at-meter">
         <div className="row">
-          <p className="at-eyebrow">งบที่ใช้เดือนนี้ ({R.month || m.month || ''})</p>
+          <p className="at-eyebrow">งบที่ใช้ {month ? thMonth(month) : `เดือนนี้ (${R.month || m.month || ''})`}</p>
           <span className="at-mute">{isNum(m.budget_left) ? (m.budget_left >= 0 ? `เหลือใต้เพดาน ${baht(m.budget_left)}` : `เกินเพดาน ${baht(-m.budget_left)}`) : ''}</span>
         </div>
         <div className="row">
@@ -648,7 +664,9 @@ function GoalStrip({ R, bare }: { R: any; bare?: boolean }) {
         </div>
         <Bar pct={isNum(m.spend) && g.budget_cap ? (m.spend / g.budget_cap) * 100 : 0} color={spendOver ? C.bad : C.spend} marker={expected} />
         <p className="foot">
-          ต้นทุน/ลีด {baht(m.cpl)} (เป้า ≤ {baht(g.target_cpl)}) · ถ้าใช้เท่านี้ต่อ → {baht(m.pace_spend)}
+          ต้นทุน/ลีด {baht(m.cpl)}
+          {isNum(g.target_cpl) ? ` (เป้า ≤ ${baht(g.target_cpl)})` : ''}
+          {m.days_left ? ` · ถ้าใช้เท่านี้ต่อ → ${baht(m.pace_spend)}` : ''}
         </p>
       </div>
       {(m.checkpoint?.projection || verdict) && (
@@ -662,7 +680,7 @@ function GoalStrip({ R, bare }: { R: any; bare?: boolean }) {
 }
 
 /* ---------------- ภาพรวม ---------------- */
-function Overview({ R, PROPS, go, cards, leads }: { R: any; PROPS: any[]; go: (k: string) => void; cards: Cards; leads: Lead[] }) {
+function Overview({ R, PROPS, go, cards, leads, oldMonth }: { R: any; PROPS: any[]; go: (k: string) => void; cards: Cards; leads: Lead[]; oldMonth?: string }) {
   const m = R.mtd || {},
     a1 = R.agent1 || {},
     g = R.goal || {};
@@ -677,11 +695,12 @@ function Overview({ R, PROPS, go, cards, leads }: { R: any; PROPS: any[]; go: (k
           <p>{R.dec_notice.text}</p>
         </div>
       )}
-      {m.delivery_alert && (
+      {!oldMonth && m.delivery_alert && (
         <div className="at-alert bad">
           <p>{m.delivery_alert}</p>
         </div>
       )}
+      {oldMonth && <p className="at-snote">ตัวเลขชุดด้านล่างเป็นของ {thMonth(oldMonth)} (ทีม Ads ยังไม่อัปเดตเป็นเดือนนี้) · ตัวเลขเดือนนี้ดูที่แถบเป้าด้านบน</p>}
       <div className="at-kpis">
         <Kpi l="ต้นทุน/ลีดซื้อ" v={baht(m.cpl)} tone={isNum(m.cpl) && isNum(g.target_cpl) ? (m.cpl > g.target_cpl ? 'bad' : 'good') : ''} />
         <Kpi l="ต้นทุน/แชทซื้อ" v={baht(m.cost_per_chat_buy)} />
