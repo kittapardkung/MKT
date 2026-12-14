@@ -195,6 +195,27 @@ async function main() {
     if (error) throw error;
     console.log(`ADS TEAM (Meta campaigns): sync 1 row · ข้อมูลถึง ${adsCampaigns.data_until}`);
   }
+  // ยอดจองจริง (แอป Wuling Cash Flow) เทียบเบอร์ลีด CRM → หน้า ทีม Ads แท็บภาพรวม ส่วน "ยอดจองจริง" (ตัวเลขรวมเท่านั้น · repo PUBLIC)
+  const bookings = readJsonIfExists(join(DATA_DIR, 'bookings.json'));
+  if (bookings) {
+    const { error } = await supabase.from('agent_reports').upsert(
+      [
+        {
+          id: 'adsteam-bookings',
+          agent: 'ADS',
+          section: 'adsteam_bookings',
+          title: bookings.title || 'ยอดจองจริง vs เบอร์ลีด',
+          body: bookings.updated_at || '',
+          data: { kind: 'adsteam', source: 'Wuling Cash Flow + CRM', exported_at: bookings.updated_at, payload: bookings },
+          sort_order: 906,
+          updated_at: new Date().toISOString(),
+        },
+      ],
+      { onConflict: 'id' }
+    );
+    if (error) throw error;
+    console.log(`ADS TEAM (ยอดจอง): sync 1 row · ข้อมูลถึง ${bookings.data_until}`);
+  }
   // ALMANAC เขียนการ์ดของตัวเอง (almanac-*) ลง Supabase ทุกรอบ 19:37 ตั้งแต่ 1 ธ.ค. 2569 → ห้ามซิงก์ almanac.json ทับ
   if (almanac) console.log('ALMANAC: ข้าม (ALMANAC อัปเดตการ์ดเองใน Supabase · almanac.json เป็นสำเนาเก่า)');
   // TIKTOK: ตั้งแต่ 1 ธ.ค. 2569 แต่ละทีมแก้การ์ดของตัวเองตรงในแอป (X11 · E130 · S41) — edit = pipeline/บรีฟ/แดชบอร์ด · Susan = ลำดับคลิป/รายงาน/สิ่งที่รอปัน

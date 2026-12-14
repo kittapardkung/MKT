@@ -451,6 +451,8 @@ export default function AdsTeamPage({ initial, reports = [], leads = [] }: { ini
   const P: any = bundle?.perf?.payload;
   // ผลรายแคมเปญจริงจาก Meta (ads-campaigns.json) — ใช้แทนกลุ่มแคมเปญเก่าของ Artifact ถ้ามี
   const CP: any = (bundle as any)?.campaigns?.payload;
+  // ยอดจองจริง (Wuling Cash Flow) เทียบเบอร์ลีด — data/agent-sync/bookings.json
+  const BK: any = (bundle as any)?.bookings?.payload;
   const PROPS: any[] = (bundle?.proposals?.payload as any)?.items || [];
   const IDEAS: any[] = (bundle?.ideas?.payload as any)?.items || [];
   const LOG: any[] = (bundle?.log?.payload as any)?.items || [];
@@ -529,7 +531,7 @@ export default function AdsTeamPage({ initial, reports = [], leads = [] }: { ini
       </nav>
 
       <section className="at-sec">
-        {tab === 'overview' && <Overview R={R} CP={CP} PROPS={PROPS} go={pick} cards={cards} leads={leads} oldMonth={staleMtd ? mtdMonth : undefined} />}
+        {tab === 'overview' && <Overview R={R} CP={CP} PROPS={PROPS} go={pick} cards={cards} leads={leads} oldMonth={staleMtd ? mtdMonth : undefined} BK={BK} />}
         {tab === 'perf' && <Perf P={CP || P} />}
         {tab === 'alex' && <AlexTab R={R} cards={cards} leads={leads} />}
         {tab === 'beary' && <BearyTab R={R} PROPS={PROPS} cards={cards} leads={leads} />}
@@ -771,8 +773,130 @@ function chartNotes(R: any, CP: any, leads: Lead[], daily: any[]) {
   return out;
 }
 
+/* ---------------- ยอดจองจริง vs เบอร์ลีด (data/agent-sync/bookings.json → adsteam-bookings) ---------------- */
+const pctTxt = (v: number | null, d = 1) => (v == null ? '–' : (v * 100).toFixed(d) + '%');
+function BookingsPanel({ BK, leads }: { BK: any; leads: Lead[] }) {
+  if (!BK?.months?.length) return null;
+  const min: number = BK.kpi?.booking_rate_min ?? 0.17;
+  const rows = (BK.months as any[]).map((m) => {
+    const rate = m.phones ? m.bookings / m.phones : null;
+    const chatRate = m.chats && m.phones ? m.phones / m.chats : null;
+    return { ...m, rate, chatRate, pass: rate != null && rate >= min };
+  });
+  const tot = rows.reduce((t, r) => ({ b: t.b + (r.bookings || 0), p: t.p + (r.phones || 0), c: t.c + (r.chats || 0), s: t.s + (r.spend || 0) }), { b: 0, p: 0, c: 0, s: 0 });
+  const totRate = tot.p ? tot.b / tot.p : null;
+  const last = rows[rows.length - 1];
+  // เป้าเดือนถัดไป: เดือนปัจจุบันถ้ามีเป้า ไม่งั้นเป้าเดือนที่ใกล้ที่สุดข้างหน้า
+  const now = bkkMonth();
+  const tKeys = Object.keys(BK.targets || {}).sort();
+  const tKey = tKeys.find((k) => k === now) || tKeys.find((k) => k > now);
+  const T = tKey ? BK.targets[tKey] : null;
+  const started = !!tKey && tKey <= now;
+  const livePhones = started ? leads.filter((l) => (l.created_date || '').slice(0, 7) === tKey).length : null;
+  const tRow = rows.find((r) => r.key === tKey);
+  const needRate = T ? T.bookings / T.phones : null;
+  const phonesAtKpi = T ? Math.ceil(T.bookings / min) : null;
+  const bookingsAtKpi = T ? Math.floor(T.phones * min) : null;
+  const phonesAtAvg = T && totRate ? Math.ceil(T.bookings / totRate) : null;
+  return (
+    <Panel
+      title="ยอดจองจริง vs เบอร์ลีด"
+      right={<span className="at-mute">ข้อมูลถึง {thDate(BK.data_until)}</span>}
+    >
+      <div className="at-kpis">
+        <Kpi
+          l={`เบอร์ → จอง ${thMonth(last.key)}${last.partial ? ' (ถึงตอนนี้)' : ''}`}
+          v={pctTxt(last.rate)}
+          tone={last.pass ? 'good' : 'bad'}
+          d={<p className="at-d">{n0(last.bookings)} จอง / {n0(last.phones)} เบอร์ · KPI ≥{pctTxt(min, 0)}</p>}
+        />
+        <Kpi
+          l="สถานะ KPI ปิดจอง"
+          v={last.pass ? 'ผ่าน' : 'ยังไม่ผ่าน'}
+          tone={last.pass ? 'good' : 'bad'}
+          d={<p className="at-d">{last.pass ? 'ปิดจองได้ตามเกณฑ์' : `ขาดอีก ${n0(Math.max(0, Math.ceil(last.phones * min) - last.bookings))} จอง ที่เบอร์เท่าเดิม`}</p>}
+        />
+        <Kpi l="แชท → เบอร์" v={pctTxt(last.chatRate, 0)} d={<p className="at-d">{n0(last.phones)} เบอร์ / {n0(last.chats)} แชท</p>} />
+        <Kpi l={`รวม ${rows.length} เดือน เบอร์ → จอง`} v={pctTxt(totRate)} tone={totRate != null && totRate >= min ? 'good' : 'bad'} d={<p className="at-d">{n0(tot.b)} จอง / {n0(tot.p)} เบอร์</p>} />
+      </div>
+
+      <div className="at-tbl">
+        <table>
+          <thead>
+            <tr>
+              {['เดือน', 'แชท', 'เบอร์', 'จอง', 'แชท→เบอร์', 'เบอร์→จอง', 'KPI ≥' + pctTxt(min, 0), 'งบ/จอง', 'รุ่นที่จอง'].map((x, i) => (
+                <th key={x} className={i && i < 8 ? 'r' : ''}>{x}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.key}>
+                <td>{thMonth(r.key)}{r.partial ? ` (ถึง ${thDate(r.until || BK.data_until)})` : ''}</td>
+                <td className="r">{n0(r.chats)}</td>
+                <td className="r">{n0(r.phones)}</td>
+                <td className="r"><b>{n0(r.bookings)}</b></td>
+                <td className="r">{pctTxt(r.chatRate, 0)}</td>
+                <td className="r"><b>{pctTxt(r.rate)}</b></td>
+                <td className="r"><Pill tone={r.pass ? 'good' : 'bad'}>{r.pass ? 'ผ่าน' : 'ไม่ผ่าน'}</Pill></td>
+                <td className="r">{isNum(r.spend) && r.bookings ? baht(r.spend / r.bookings) : '–'}</td>
+                <td className="w">{Object.entries(r.by_model || {}).map(([k, v]) => `${k} ${v}`).join(' · ')}</td>
+              </tr>
+            ))}
+            <tr>
+              <td><b>รวม</b></td>
+              <td className="r">{n0(tot.c)}</td>
+              <td className="r">{n0(tot.p)}</td>
+              <td className="r"><b>{n0(tot.b)}</b></td>
+              <td className="r">{pctTxt(tot.c ? tot.p / tot.c : null, 0)}</td>
+              <td className="r"><b>{pctTxt(totRate)}</b></td>
+              <td className="r"><Pill tone={totRate != null && totRate >= min ? 'good' : 'bad'}>{totRate != null && totRate >= min ? 'ผ่าน' : 'ไม่ผ่าน'}</Pill></td>
+              <td className="r">{tot.b ? baht(tot.s / tot.b) : '–'}</td>
+              <td />
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      {T && (
+        <div className="at-goal" style={{ marginTop: 12 }}>
+          <div className="at-meter">
+            <div className="row">
+              <p className="at-eyebrow">เป้าเบอร์ {thMonth(tKey)}</p>
+              <span className="at-mute">{started ? 'นับสดจาก CRM' : 'ยังไม่เริ่มเดือน'}</span>
+            </div>
+            <div className="row">
+              <span className="big">{started ? n0(livePhones) : '–'}</span>
+              <span className="at-mute">/ {n0(T.phones)} เบอร์</span>
+            </div>
+            {started && <Bar pct={((livePhones || 0) / T.phones) * 100} color={C.phone} />}
+            <p className="foot">ถ้าปิดได้ {pctTxt(min, 0)} ตาม KPI → {n0(T.phones)} เบอร์ ≈ {n0(bookingsAtKpi)} จอง</p>
+          </div>
+          <div className="at-meter">
+            <div className="row">
+              <p className="at-eyebrow">เป้าจอง {thMonth(tKey)}</p>
+              <span className="at-mute">{tRow ? `ข้อมูลถึง ${thDate(tRow.until || BK.data_until)}` : 'รออัปเดตยอดจอง'}</span>
+            </div>
+            <div className="row">
+              <span className="big">{tRow ? n0(tRow.bookings) : '–'}</span>
+              <span className="at-mute">/ {n0(T.bookings)} จอง</span>
+            </div>
+            {tRow && <Bar pct={(tRow.bookings / T.bookings) * 100} color={C.good} />}
+            <p className="foot">
+              {n0(T.bookings)} จอง ÷ {n0(T.phones)} เบอร์ = ต้องปิดได้ ≥{pctTxt(needRate)} · ที่ {pctTxt(min, 0)} ใช้แค่ ≈{n0(phonesAtKpi)} เบอร์
+              {phonesAtAvg ? ` · ที่อัตราเฉลี่ยจริง ${pctTxt(totRate)} ต้อง ≈${n0(phonesAtAvg)} เบอร์` : ''}
+            </p>
+          </div>
+          {T.note && <p className="at-verdict">{T.note}</p>}
+        </div>
+      )}
+      <p className="at-note">{BK.note} · ที่มา: {BK.source?.bookings} · {BK.source?.phones} · {BK.source?.chats}</p>
+    </Panel>
+  );
+}
+
 /* ---------------- ภาพรวม ---------------- */
-function Overview({ R, CP, PROPS, go, cards, leads, oldMonth }: { R: any; CP?: any; PROPS: any[]; go: (k: string) => void; cards: Cards; leads: Lead[]; oldMonth?: string }) {
+function Overview({ R, CP, PROPS, go, cards, leads, oldMonth, BK }: { R: any; CP?: any; PROPS: any[]; go: (k: string) => void; cards: Cards; leads: Lead[]; oldMonth?: string; BK?: any }) {
   const g = R.goal || {};
   // ตัวเลขเดือนนี้นับสด (Meta ads-campaigns.json + CRM) เมื่อ mtd ของรายงานยังเป็นเดือนก่อน
   const live = useMemo(() => (oldMonth ? liveMonth(bkkMonth(), CP, leads) : null), [oldMonth, CP, leads]);
@@ -796,6 +920,7 @@ function Overview({ R, CP, PROPS, go, cards, leads, oldMonth }: { R: any; CP?: a
           <p>{m.delivery_alert}</p>
         </div>
       )}
+      <BookingsPanel BK={BK} leads={leads} />
       {oldMonth && (live ? (
         <p className="at-snote">ตัวเลขด้านล่าง = {thMonth(live.month)} นับสด: งบ/แชทจาก Meta ถึง {thDate(live.until)} · ลีดจาก CRM</p>
       ) : (
