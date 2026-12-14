@@ -87,3 +87,22 @@ Claude session)
   สิ่งที่ปันต้องทำจาก ADS ก่อน ถ้ามี
 
 ถ้าการ์ดไม่ได้อัปเดตเกิน 2 วันเทียบกับรายงานใหม่สุด หน้าเว็บจะขึ้น "⚠ ข้อมูลเก่า"
+
+## ยอดจองจริง vs เบอร์ลีด — `bookings.json` (เพิ่ม 14 ธ.ค. 2569)
+
+แสดงในหน้า "ทีม Ads · Alex · Beary" แท็บภาพรวม ส่วน "ยอดจองจริง vs เบอร์ลีด" (component `BookingsPanel` ใน `web/src/components/AdsTeamPage.tsx`)
+sync เป็น `agent_reports` id **`adsteam-bookings`** (`data.payload` = ทั้งไฟล์) · ไม่มีสคริปต์ pack — แก้ไฟล์ JSON ตรง
+
+**repo เป็น PUBLIC: ใส่ตัวเลขรวมเท่านั้น ห้ามชื่อ/เบอร์ลูกค้า/เลขใบจอง**
+
+วิธีอัปเดต (เช่น ทุกจันทร์):
+1. ใบจอง: Supabase `vmatywjiaumgzmjcotei` → `select to_char(booking_date,'YYYY-MM') m, model_text, count(*) from cashflow.sl_regs where booking_date >= '2026-10-01' group by 1,2` (ไม่นับ เม.ย. 2569)
+2. เบอร์: `public.leads_compat` นับตาม `created_date` รายเดือน (ทุกเบอร์ รวมเช่า) ถึงวันเดียวกับ `data_until`
+3. แชท + งบ: Meta บัญชี 517807322547979 level account `actions:onsite_conversion.messaging_conversation_started_7d` + `amount_spent` time_increment monthly ถึง `data_until`
+4. แก้ `bookings.json`: `updated_at`, `data_until` (วันสุดท้ายที่นับครบ), `months[]` เพิ่ม/แก้เดือน — เดือนที่ยังไม่จบใส่ `"partial": true, "until": "YYYY-MM-DD"`
+5. commit + push `main` (Action sync) — ถ้าเพิ่มเดือนใหม่ที่มีเป้า ใส่ใน `targets`
+
+ฟิลด์:
+- `kpi.booking_rate_min` = 0.17 (เบอร์ → จอง ขั้นต่ำ)
+- `months[]`: `key` (YYYY-MM), `bookings`, `by_model` {รุ่น: จำนวน}, `phones`, `chats`, `spend`, `partial?`, `until?` — % คำนวณในหน้าเว็บเอง
+- `targets["YYYY-MM"]`: `bookings`, `phones`, `note` — ม.ค. 2570 = 20 จอง / 185 เบอร์ (ปันกำหนด 14 ธ.ค.) · เบอร์ของเดือนเป้าหน้าเว็บนับสดจาก CRM
