@@ -123,13 +123,21 @@ const monday = (d) => {
 };
 const weeks = new Map(),
   months = new Map(),
-  daily = new Map();
+  daily = new Map(),
+  dailyKind = new Map(); // รายวันแยกประเภท (กราฟ "งบรายวัน vs ลีดที่ได้" หน้า ทีม Ads)
 const FIRST_WEEK = '2026-08-31';
 for (const r of rows) {
   const k = keyOf.get(r.id);
   if (!k || num(r.amount_spent) === 0) continue;
   const d = r.date_start;
   daily.set(d, (daily.get(d) || 0) + num(r.amount_spent));
+  const dk = dailyKind.get(d) || { spend_buy: 0, spend_rent: 0, spend_brand: 0, chats_buy: 0, chats_rent: 0 };
+  const kind = kindOf(r.name || '');
+  const ch = num(r['actions:onsite_conversion.messaging_conversation_started_7d']);
+  if (kind === 'msg') (dk.spend_buy += num(r.amount_spent)), (dk.chats_buy += ch);
+  else if (kind === 'rent') (dk.spend_rent += num(r.amount_spent)), (dk.chats_rent += ch);
+  else dk.spend_brand += num(r.amount_spent);
+  dailyKind.set(d, dk);
   const mk = d.slice(0, 7);
   if (!months.has(mk)) months.set(mk, { key: mk, by: {} });
   addTo(months.get(mk).by, k, r);
@@ -203,6 +211,30 @@ const out = {
   weeks: weekList,
   months: monthList,
   daily_total: [...daily.entries()].sort().map(([date, spend]) => ({ date, spend: Math.round(spend * 100) / 100 })),
+  // รายวันแยก ซื้อ/เช่า/ภาพลักษณ์ + ลีดจาก crm (ถ้าส่ง crm-leads.json) — วันที่ไม่ได้ดึงรอบนี้ คงค่าจากไฟล์เดิม
+  daily: (() => {
+    let prev = [];
+    try {
+      prev = JSON.parse(readFileSync(join(DATA, 'ads-campaigns.json'), 'utf8')).daily || [];
+    } catch {}
+    const m = new Map(prev.map((x) => [x.date, x]));
+    const r2 = (v) => Math.round(v * 100) / 100;
+    for (const [date, k] of dailyKind) {
+      const spend = r2(k.spend_buy + k.spend_rent + k.spend_brand);
+      m.set(date, {
+        date,
+        spend,
+        spend_buy: r2(k.spend_buy),
+        spend_rent: r2(k.spend_rent),
+        spend_brand: r2(k.spend_brand),
+        chats_buy: k.chats_buy,
+        chats_rent: k.chats_rent,
+        leads_buy: crm[date] ? crm[date].buy || 0 : m.get(date)?.leads_buy ?? null,
+        leads_rent: crm[date] ? crm[date].rent || 0 : m.get(date)?.leads_rent ?? null,
+      });
+    }
+    return [...m.values()].sort((a, b) => a.date.localeCompare(b.date));
+  })(),
 };
 writeFileSync(join(DATA, 'ads-campaigns.json'), JSON.stringify(out, null, 1) + '\n');
 console.log(`เขียน ads-campaigns.json: ข้อมูลถึง ${dataUntil} · ตัด ${cutoff}`);

@@ -1353,7 +1353,152 @@
     },
     {
       "date": "2026-12-13",
-      "spend": 1272.76
+      "spend": 1272.84
+    }
+  ],
+  "daily": [
+    {
+      "date": "2026-12-01",
+      "spend": 2417.43,
+      "spend_buy": 2283.28,
+      "spend_rent": 0,
+      "spend_brand": 134.15,
+      "chats_buy": 51,
+      "chats_rent": 0,
+      "leads_buy": 14,
+      "leads_rent": 0
+    },
+    {
+      "date": "2026-12-02",
+      "spend": 700.11,
+      "spend_buy": 672.44,
+      "spend_rent": 0,
+      "spend_brand": 27.67,
+      "chats_buy": 20,
+      "chats_rent": 0,
+      "leads_buy": 7,
+      "leads_rent": 0
+    },
+    {
+      "date": "2026-12-03",
+      "spend": 682.1,
+      "spend_buy": 682.1,
+      "spend_rent": 0,
+      "spend_brand": 0,
+      "chats_buy": 19,
+      "chats_rent": 0,
+      "leads_buy": 3,
+      "leads_rent": 0
+    },
+    {
+      "date": "2026-12-04",
+      "spend": 683.97,
+      "spend_buy": 683.97,
+      "spend_rent": 0,
+      "spend_brand": 0,
+      "chats_buy": 15,
+      "chats_rent": 0,
+      "leads_buy": 5,
+      "leads_rent": 0
+    },
+    {
+      "date": "2026-12-05",
+      "spend": 814.27,
+      "spend_buy": 814.27,
+      "spend_rent": 0,
+      "spend_brand": 0,
+      "chats_buy": 18,
+      "chats_rent": 0,
+      "leads_buy": 5,
+      "leads_rent": 0
+    },
+    {
+      "date": "2026-12-06",
+      "spend": 800.58,
+      "spend_buy": 800.58,
+      "spend_rent": 0,
+      "spend_brand": 0,
+      "chats_buy": 15,
+      "chats_rent": 0,
+      "leads_buy": 0,
+      "leads_rent": 0
+    },
+    {
+      "date": "2026-12-07",
+      "spend": 580.73,
+      "spend_buy": 580.73,
+      "spend_rent": 0,
+      "spend_brand": 0,
+      "chats_buy": 11,
+      "chats_rent": 0,
+      "leads_buy": 5,
+      "leads_rent": 0
+    },
+    {
+      "date": "2026-12-08",
+      "spend": 867.57,
+      "spend_buy": 867.57,
+      "spend_rent": 0,
+      "spend_brand": 0,
+      "chats_buy": 22,
+      "chats_rent": 0,
+      "leads_buy": 5,
+      "leads_rent": 0
+    },
+    {
+      "date": "2026-12-09",
+      "spend": 712.66,
+      "spend_buy": 712.66,
+      "spend_rent": 0,
+      "spend_brand": 0,
+      "chats_buy": 15,
+      "chats_rent": 0,
+      "leads_buy": 6,
+      "leads_rent": 0
+    },
+    {
+      "date": "2026-12-10",
+      "spend": 689.05,
+      "spend_buy": 689.05,
+      "spend_rent": 0,
+      "spend_brand": 0,
+      "chats_buy": 16,
+      "chats_rent": 0,
+      "leads_buy": 5,
+      "leads_rent": 0
+    },
+    {
+      "date": "2026-12-11",
+      "spend": 868.75,
+      "spend_buy": 868.75,
+      "spend_rent": 0,
+      "spend_brand": 0,
+      "chats_buy": 16,
+      "chats_rent": 0,
+      "leads_buy": 3,
+      "leads_rent": 0
+    },
+    {
+      "date": "2026-12-12",
+      "spend": 1140.32,
+      "spend_buy": 1140.32,
+      "spend_rent": 0,
+      "spend_brand": 0,
+      "chats_buy": 11,
+      "chats_rent": 0,
+      "leads_buy": 4,
+      "leads_rent": 0
+    },
+    {
+      "date": "2026-12-13",
+      "spend": 1272.84,
+      "spend_buy": 1272.84,
+      "spend_rent": 0,
+      "spend_brand": 0,
+      "chats_buy": 20,
+      "chats_rent": 0,
+      "leads_buy": 6,
+      "leads_rent": 0
     }
   ]
 }

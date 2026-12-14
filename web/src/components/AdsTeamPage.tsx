@@ -529,7 +529,7 @@ export default function AdsTeamPage({ initial, reports = [], leads = [] }: { ini
       </nav>
 
       <section className="at-sec">
-        {tab === 'overview' && <Overview R={R} PROPS={PROPS} go={pick} cards={cards} leads={leads} oldMonth={staleMtd ? mtdMonth : undefined} />}
+        {tab === 'overview' && <Overview R={R} CP={CP} PROPS={PROPS} go={pick} cards={cards} leads={leads} oldMonth={staleMtd ? mtdMonth : undefined} />}
         {tab === 'perf' && <Perf P={CP || P} />}
         {tab === 'alex' && <AlexTab R={R} cards={cards} leads={leads} />}
         {tab === 'beary' && <BearyTab R={R} PROPS={PROPS} cards={cards} leads={leads} />}
@@ -679,13 +679,109 @@ function GoalStrip({ R, bare, goal, month }: { R: any; bare?: boolean; goal?: an
   );
 }
 
+/* ---------------- ข้อมูลรายวันสด (Meta + CRM) ---------------- */
+// ลีดซื้อ = ไม่มีคำว่า "เช่า" ใน interested_model/source (นิยามเดียวกับทีม Ads)
+const isRent = (l: Lead) => /เช่า/.test(`${l.interested_model || ''} ${l.source || ''}`);
+function leadsByDay(leads: Lead[]) {
+  const m = new Map<string, { buy: number; rent: number; hot_buy: number }>();
+  for (const l of leads) {
+    const d = (l.created_date || '').slice(0, 10);
+    if (!d) continue;
+    const x = m.get(d) || { buy: 0, rent: 0, hot_buy: 0 };
+    if (isRent(l)) x.rent++;
+    else {
+      x.buy++;
+      if ((l.lead_temperature || '').toUpperCase() === 'HOT') x.hot_buy++;
+    }
+    m.set(d, x);
+  }
+  return m;
+}
+// กราฟรายวัน: ประวัติจากรายงานทีม Ads (R.daily) + วันที่ใหม่กว่าจาก Meta (ads-campaigns.json daily / daily_total)
+// ลีดของวันที่หลังรายงาน = นับสดจาก CRM → กราฟเดินถึงเมื่อวานเสมอแม้รายงานทีม Ads ไม่ได้เขียน daily ใหม่
+function mergeDaily(R: any, CP: any, leads: Lead[]) {
+  const map = new Map<string, any>();
+  for (const d of R?.daily || []) map.set(d.date, { ...d });
+  const artLast = (R?.daily || []).length ? R.daily[R.daily.length - 1].date : '';
+  const live = leadsByDay(leads);
+  const liveFrom = live.size ? [...live.keys()].sort()[0] : '9999';
+  const cpDays: any[] = CP?.daily?.length ? CP.daily : (CP?.daily_total || []).map((x: any) => ({ date: x.date, spend: x.spend, spend_buy: x.spend }));
+  for (const c of cpDays) {
+    if (c.date <= artLast) continue;
+    const l = c.date >= liveFrom ? live.get(c.date) || { buy: 0, rent: 0 } : null;
+    map.set(c.date, {
+      ...c,
+      leads_buy: l ? l.buy : c.leads_buy ?? null,
+      leads_rent: l ? l.rent : c.leads_rent ?? null,
+      source: 'Meta + CRM สด',
+    });
+  }
+  return [...map.values()].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+}
+function prevMonthOf(ym: string) {
+  const y = +ym.slice(0, 4),
+    mo = +ym.slice(5, 7);
+  return mo === 1 ? `${y - 1}-12` : `${y}-${String(mo - 1).padStart(2, '0')}`;
+}
+function liveMonth(month: string, CP: any, leads: Lead[]) {
+  const days: any[] = (CP?.daily || []).filter((d: any) => String(d.date).slice(0, 7) === month);
+  if (!days.length) return null;
+  const sum = (k: string) => days.reduce((t, d) => t + (d[k] || 0), 0);
+  const mine = leads.filter((l) => (l.created_date || '').slice(0, 7) === month);
+  const buy = mine.filter((l) => !isRent(l)).length;
+  const spend = sum('spend'),
+    spendBuy = sum('spend_buy'),
+    chatsBuy = sum('chats_buy');
+  return {
+    month,
+    until: days[days.length - 1].date,
+    spend,
+    msg_spend: spendBuy,
+    chats_sales: chatsBuy,
+    chats_rental: sum('chats_rent'),
+    leads_buy: buy,
+    leads_rent: mine.length - buy,
+    hot_buy: mine.filter((l) => !isRent(l) && (l.lead_temperature || '').toUpperCase() === 'HOT').length,
+    cpl: buy ? spend / buy : null,
+    cost_per_chat_buy: chatsBuy ? spendBuy / chatsBuy : null,
+    rate: chatsBuy ? buy / chatsBuy : null,
+  };
+}
+function chartNotes(R: any, CP: any, leads: Lead[], daily: any[]) {
+  const last = daily.length ? daily[daily.length - 1].date : null;
+  const artLast = (R?.daily || []).length ? R.daily[R.daily.length - 1].date : null;
+  // รายงานทีม Ads ยังเป็นปัจจุบัน → ใช้ข้อความเดิมของรายงาน
+  if (!last || !artLast || last <= artLast) {
+    const out: string[] = [];
+    if (R.prev_month)
+      out.push(`เดือนก่อน (${R.prev_month.month}): ${n0(R.prev_month.phones)} ลีด · ${baht(R.prev_month.spend)} · ≈${baht(R.prev_month.cpl)}/ลีด — ${R.prev_month.result}`);
+    if (R.data_source_note) out.push(R.data_source_note);
+    return out;
+  }
+  const pm = prevMonthOf(bkkMonth());
+  const pmLeads = leads.filter((l) => (l.created_date || '').slice(0, 7) === pm);
+  const pmBuy = pmLeads.filter((l) => !isRent(l)).length;
+  const pmHot = pmLeads.filter((l) => !isRent(l) && (l.lead_temperature || '').toUpperCase() === 'HOT').length;
+  const pmSpend = (CP?.months || []).find((x: any) => x.key === pm)?.spend;
+  const out = [
+    `เดือนก่อน (${thMonth(pm)}): ลีดซื้อ ${n0(pmBuy)} · เช่า ${n0(pmLeads.length - pmBuy)} · ร้อนซื้อ ${n0(pmHot)} · งบ Meta ${baht(pmSpend)}` +
+      (isNum(pmSpend) && pmBuy ? ` · ≈${baht(pmSpend / pmBuy)}/ลีดซื้อ` : ''),
+    `งบ/แชทจาก Meta ถึง ${thDate(last)} (วันล่าสุดอาจยังไม่จบวัน) · ลีดนับสดจาก CRM ทุกครั้งที่เปิดหน้า · ข้อมูลถึง ${thDate(artLast)} มาจากรายงานทีม Ads`,
+  ];
+  return out;
+}
+
 /* ---------------- ภาพรวม ---------------- */
-function Overview({ R, PROPS, go, cards, leads, oldMonth }: { R: any; PROPS: any[]; go: (k: string) => void; cards: Cards; leads: Lead[]; oldMonth?: string }) {
-  const m = R.mtd || {},
-    a1 = R.agent1 || {},
-    g = R.goal || {};
+function Overview({ R, CP, PROPS, go, cards, leads, oldMonth }: { R: any; CP?: any; PROPS: any[]; go: (k: string) => void; cards: Cards; leads: Lead[]; oldMonth?: string }) {
+  const g = R.goal || {};
+  // ตัวเลขเดือนนี้นับสด (Meta ads-campaigns.json + CRM) เมื่อ mtd ของรายงานยังเป็นเดือนก่อน
+  const live = useMemo(() => (oldMonth ? liveMonth(bkkMonth(), CP, leads) : null), [oldMonth, CP, leads]);
+  const m = live || R.mtd || {},
+    a1 = live ? { chats: live.chats_sales, rate: live.rate } : R.agent1 || {};
   const [range, setRange] = useState<'45' | 'all'>('45');
-  const daily: any[] = (R.daily || []).slice(range === '45' ? -45 : 0);
+  const allDaily = useMemo(() => mergeDaily(R, CP, leads), [R, CP, leads]);
+  const daily: any[] = allDaily.slice(range === '45' ? -45 : 0);
+  const notes = useMemo(() => chartNotes(R, CP, leads, allDaily), [R, CP, leads, allDaily]);
   const pend = bearyDone(PROPS).slice(0, 4);
   return (
     <>
@@ -700,7 +796,11 @@ function Overview({ R, PROPS, go, cards, leads, oldMonth }: { R: any; PROPS: any
           <p>{m.delivery_alert}</p>
         </div>
       )}
-      {oldMonth && <p className="at-snote">ตัวเลขชุดด้านล่างเป็นของ {thMonth(oldMonth)} (ทีม Ads ยังไม่อัปเดตเป็นเดือนนี้) · ตัวเลขเดือนนี้ดูที่แถบเป้าด้านบน</p>}
+      {oldMonth && (live ? (
+        <p className="at-snote">ตัวเลขด้านล่าง = {thMonth(live.month)} นับสด: งบ/แชทจาก Meta ถึง {thDate(live.until)} · ลีดจาก CRM</p>
+      ) : (
+        <p className="at-snote">ตัวเลขชุดด้านล่างเป็นของ {thMonth(oldMonth)} (ทีม Ads ยังไม่อัปเดตเป็นเดือนนี้) · ตัวเลขเดือนนี้ดูที่แถบเป้าด้านบน</p>
+      ))}
       <div className="at-kpis">
         <Kpi l="ต้นทุน/ลีดซื้อ" v={baht(m.cpl)} tone={isNum(m.cpl) && isNum(g.target_cpl) ? (m.cpl > g.target_cpl ? 'bad' : 'good') : ''} />
         <Kpi l="ต้นทุน/แชทซื้อ" v={baht(m.cost_per_chat_buy)} />
@@ -755,12 +855,11 @@ function Overview({ R, PROPS, go, cards, leads, oldMonth }: { R: any; PROPS: any
             { label: 'ลีดเช่า', color: C.chat, values: daily.map((d) => d.leads_rent ?? null) },
           ]}
         />
-        {R.prev_month && (
-          <p className="at-note">
-            เดือนก่อน ({R.prev_month.month}): {n0(R.prev_month.phones)} ลีด · {baht(R.prev_month.spend)} · ≈{baht(R.prev_month.cpl)}/ลีด — {R.prev_month.result}
+        {notes.map((t, i) => (
+          <p key={i} className="at-note">
+            {t}
           </p>
-        )}
-        {R.data_source_note && <p className="at-note">{R.data_source_note}</p>}
+        ))}
         <details className="at-more-inline">
           <summary>ตารางรายวัน</summary>
           <AnyView v={daily.slice().reverse()} />
