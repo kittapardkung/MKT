@@ -1,21 +1,61 @@
 {
  "agent": "ADS",
  "title": "ยอดจองจริง vs เบอร์ลีด",
- "updated_at": "2026-12-14T09:30:00+07:00",
- "data_until": "2026-12-13",
+ "updated_at": "2026-12-15T10:25:00+07:00",
+ "data_until": "2026-12-14",
  "source": {
   "bookings": "แอป Wuling Cash Flow · หน้า ลงทะเบียนจอง (ใบจอง RG-xxxx) · นับตามวันที่จอง",
   "phones": "CRM ลีด (ทุกเบอร์ รวมเช่า) · นับตามวันที่สร้างลีด",
   "chats": "Meta · ข้อความที่เริ่มสนทนา (ทั้งบัญชี)"
  },
  "note": "ตัวเลขรวมเท่านั้น ไม่มีชื่อ/เบอร์ลูกค้า · ใบจองนับทุกช่องทาง (โฆษณา, Call Center, หน้าร้าน) · ไม่นับใบจอง 1 ใบ เดือน เม.ย. 2569 (ก่อนเริ่มใช้ระบบ)",
- "kpi": { "booking_rate_min": 0.17, "label": "ปิดจองได้อย่างน้อย 17% ของเบอร์ทั้งหมด" },
+ "kpi": {
+  "booking_rate_min": 0.17,
+  "label": "ปิดจองได้อย่างน้อย 17% ของเบอร์ทั้งหมด"
+ },
  "months": [
-  { "key": "2026-10", "bookings": 8, "by_model": { "PORTA EV": 8 }, "phones": 236, "chats": 780, "spend": 46108.92 },
-  { "key": "2026-11", "bookings": 7, "by_model": { "PORTA EV": 5, "Darion": 2 }, "phones": 107, "chats": 300, "spend": 30988.95 },
-  { "key": "2026-12", "partial": true, "until": "2026-12-13", "bookings": 11, "by_model": { "PORTA EV": 5, "MINI EV": 3, "Darion": 2, "BINGOU": 1 }, "phones": 68, "chats": 250, "spend": 12230.28 }
+  {
+   "key": "2026-10",
+   "bookings": 8,
+   "by_model": {
+    "PORTA EV": 8
+   },
+   "phones": 236,
+   "chats": 780,
+   "spend": 46108.92
+  },
+  {
+   "key": "2026-11",
+   "bookings": 7,
+   "by_model": {
+    "PORTA EV": 5,
+    "Darion": 2
+   },
+   "phones": 107,
+   "chats": 300,
+   "spend": 30988.95
+  },
+  {
+   "key": "2026-12",
+   "partial": true,
+   "until": "2026-12-14",
+   "bookings": 11,
+   "by_model": {
+    "PORTA EV": 5,
+    "MINI EV": 3,
+    "Darion": 2,
+    "BINGOU": 1
+   },
+   "phones": 72,
+   "chats": 264,
+   "spend": 12898.73
+  }
  ],
  "targets": {
-  "2027-01": { "bookings": 20, "phones": 185, "note": "ปันกำหนด 14 ธ.ค. 2569: เป้าจอง 20 คัน · เป้าเบอร์ 185 (เดิม 150) · KPI ปิดจอง ≥17%" }
+  "2027-01": {
+   "bookings": 20,
+   "phones": 185,
+   "note": "ปันกำหนด 14 ธ.ค. 2569: เป้าจอง 20 คัน · เป้าเบอร์ 185 (เดิม 150) · KPI ปิดจอง ≥17%"
+  }
  }
 }
