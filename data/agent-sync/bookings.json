@@ -1,8 +1,8 @@
 {
  "agent": "ADS",
  "title": "ยอดจองจริง vs เบอร์ลีด",
- "updated_at": "2026-12-15T10:25:00+07:00",
- "data_until": "2026-12-14",
+ "updated_at": "2026-12-21T04:55:00+07:00",
+ "data_until": "2026-12-20",
  "source": {
   "bookings": "แอป Wuling Cash Flow · หน้า ลงทะเบียนจอง (ใบจอง RG-xxxx) · นับตามวันที่จอง",
   "phones": "CRM ลีด (ทุกเบอร์ รวมเช่า) · นับตามวันที่สร้างลีด",
@@ -38,20 +38,25 @@
   {
    "key": "2026-12",
    "partial": true,
-   "until": "2026-12-14",
-   "bookings": 11,
+   "until": "2026-12-20",
+   "bookings": 13,
    "by_model": {
-    "PORTA EV": 5,
+    "PORTA EV": 7,
     "MINI EV": 3,
     "Darion": 2,
     "BINGOU": 1
    },
-   "phones": 72,
-   "chats": 264,
-   "spend": 12898.73
+   "phones": 91,
+   "chats": 348,
+   "spend": 20356.76
   }
  ],
  "targets": {
+  "2026-12": {
+   "bookings": 20,
+   "phones": 185,
+   "note": "เป้าปัน 14 ธ.ค. 2569"
+  },
   "2027-01": {
    "bookings": 20,
    "phones": 185,
