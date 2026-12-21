@@ -206,6 +206,14 @@ tr.clickable:hover{background:var(--accent-soft)}
 .calendar-legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:0 0 10px;font-size:12.5px;color:var(--muted)}
 .calendar-legend > span{display:inline-flex;align-items:center;gap:6px}
 .calendar-legend .sw{width:12px;height:12px;border-radius:3px;display:inline-block;border-left:3px solid}
+.calendar-view-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.cal-tab{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid #d1d5db;background:#fff;color:#374151;font-size:13.5px;font-weight:600;cursor:pointer}
+.cal-tab .num{font-weight:400;color:#6b7280}
+.cal-tab.active{background:#111827;border-color:#111827;color:#fff}
+.cal-tab.active .num{color:#d1d5db}
+.cal-tab-ai.active{background:#7c3aed;border-color:#7c3aed}
+.cal-tab-ai.active .num{color:#ede9fe}
+.cal-view-note{font-size:12.5px;color:var(--muted);margin:0 0 10px}
 .calendar-legend .sw-ai{background:#f3e8ff;border-color:#7c3aed}
 .calendar-legend .sw-video{background:var(--danger-soft);border-color:var(--danger)}
 .calendar-legend .sw-image{background:var(--success-soft);border-color:var(--success)}
