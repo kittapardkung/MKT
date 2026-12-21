@@ -104,6 +104,17 @@ function isAiPost(p: Pick<Post, 'id' | 'owner' | 'tags'>) {
   return p.owner === 'ALMANAC' || (p.id || '').startsWith('P-ALM-') || (p.id || '').startsWith('P-SUS-') || tags.includes('ALMANAC') || tags.includes('เสียงAI'.toUpperCase()) || tags.includes('งานAI'.toUpperCase());
 }
 
+/* ปฏิทินแยก 2 แบบ (ปัน 21 ธ.ค. 2569):
+   ทีมงาน = ปฏิทินหลัก: ทุกชิ้นที่โพสต์แล้ว (status PUBLISHED ทั้งงานทีมและคลิป AI) + งานทีมที่ยังวางแผนอยู่
+   AI = เฉพาะคลิป AI ที่ยังไม่โพสต์ (ร่าง/ตัดต่อ/รออนุมัติ/อนุมัติแล้ว) พอเปลี่ยนเป็น PUBLISHED จะย้ายไปปฏิทินทีมงานเอง */
+type CalendarView = 'team' | 'ai';
+
+function inCalendarView(p: Pick<Post, 'id' | 'owner' | 'tags' | 'status'>, view: CalendarView) {
+  const posted = p.status === 'PUBLISHED';
+  if (view === 'ai') return isAiPost(p) && !posted;
+  return posted || !isAiPost(p);
+}
+
 function postChipClass(p: Post) {
   return isAiPost(p) ? 'chip-ai' : formatChipClass(p.format);
 }
@@ -282,6 +293,7 @@ export default function AppShell() {
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
   const [calendarStatusFilter, setCalendarStatusFilter] = useState('');
+  const [calendarView, setCalendarView] = useState<CalendarView>('team');
   const [calendarPpsFilter, setCalendarPpsFilter] = useState('');
 
   const [postModalOpen, setPostModalOpen] = useState(false);
@@ -378,6 +390,7 @@ export default function AppShell() {
     if (!data) return [];
     const q = search.trim().toLowerCase();
     return data.posts.filter((p) => {
+      if (!inCalendarView(p, calendarView)) return false;
       if (channelFilter && csvTags(p.channel).indexOf(channelFilter) === -1) return false;
       if (calendarStatusFilter && p.status !== calendarStatusFilter) return false;
       if (calendarPpsFilter && (p.content_type || '') !== calendarPpsFilter) return false;
@@ -387,7 +400,22 @@ export default function AppShell() {
       }
       return true;
     });
-  }, [data, search, channelFilter, calendarStatusFilter, calendarPpsFilter]);
+  }, [data, search, channelFilter, calendarStatusFilter, calendarPpsFilter, calendarView]);
+
+  // นับจำนวนบนแท็บ (ไม่สนตัวกรองสถานะ) ให้เห็นว่ามีงาน AI ค้างกี่ชิ้น
+  const calendarViewCounts = useMemo(() => {
+    const counts = { team: 0, ai: 0 };
+    (data?.posts || []).forEach((p) => {
+      if (inCalendarView(p, 'team')) counts.team++;
+      if (inCalendarView(p, 'ai')) counts.ai++;
+    });
+    return counts;
+  }, [data]);
+
+  function changeCalendarView(v: CalendarView) {
+    setCalendarView(v);
+    setCalendarStatusFilter('');
+  }
 
   const activeTags = useMemo(() => (data?.tags || []).filter((t) => t.active !== false), [data]);
 
@@ -780,6 +808,9 @@ export default function AppShell() {
               onStatusFilterChange={setCalendarStatusFilter}
               ppsFilter={calendarPpsFilter}
               onPpsFilterChange={setCalendarPpsFilter}
+              view={calendarView}
+              onViewChange={changeCalendarView}
+              viewCounts={calendarViewCounts}
             />
           )}
 
@@ -1902,6 +1933,9 @@ function CalendarPage({
   onStatusFilterChange,
   ppsFilter,
   onPpsFilterChange,
+  view,
+  onViewChange,
+  viewCounts,
 }: {
   posts: Post[];
   cursor: Date;
@@ -1912,7 +1946,11 @@ function CalendarPage({
   onStatusFilterChange: (v: string) => void;
   ppsFilter: string;
   onPpsFilterChange: (v: string) => void;
+  view: CalendarView;
+  onViewChange: (v: CalendarView) => void;
+  viewCounts: { team: number; ai: number };
 }) {
+  const statusOptions = view === 'ai' ? STATUSES.filter((s) => s !== 'PUBLISHED') : STATUSES;
   const year = cursor.getFullYear();
   const month = cursor.getMonth();
   const first = new Date(year, month, 1);
@@ -1940,13 +1978,13 @@ function CalendarPage({
     <>
       <div className="calendar-head">
         <div>
-          <h1 style={{ marginBottom: 2 }}>ปฏิทินคอนเทนต์</h1>
+          <h1 style={{ marginBottom: 2 }}>{view === 'ai' ? 'ปฏิทิน AI · ยังไม่โพสต์' : 'ปฏิทินทีมงาน'}</h1>
           <div className="meta">{MONTHS_TH[month]} {year + 543}</div>
         </div>
         <div className="calendar-actions">
           <select className="control" value={statusFilter} onChange={(e) => onStatusFilterChange(e.target.value)}>
             <option value="">ทุกสถานะ</option>
-            {STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
+            {statusOptions.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
           </select>
           <select className="control" value={ppsFilter} onChange={(e) => onPpsFilterChange(e.target.value)}>
             <option value="">ทุกหมวด (PPS)</option>
@@ -1963,10 +2001,30 @@ function CalendarPage({
         </div>
       </div>
 
+      <div className="calendar-view-tabs" role="tablist" aria-label="เลือกปฏิทิน">
+        <button role="tab" aria-selected={view === 'team'} className={`cal-tab ${view === 'team' ? 'active' : ''}`} onClick={() => onViewChange('team')}>
+          ปฏิทินทีมงาน <span className="num">({viewCounts.team})</span>
+        </button>
+        <button role="tab" aria-selected={view === 'ai'} className={`cal-tab cal-tab-ai ${view === 'ai' ? 'active' : ''}`} onClick={() => onViewChange('ai')}>
+          <span className="ai-badge">AI</span>ปฏิทิน AI · ยังไม่โพสต์ <span className="num">({viewCounts.ai})</span>
+        </button>
+      </div>
+      <div className="cal-view-note">
+        {view === 'ai'
+          ? 'คลิป AI ที่ยังไม่ได้โพสต์ (ร่าง · ตัดต่อ · รออนุมัติ · อนุมัติแล้ว) พอสถานะเป็น "เผยแพร่แล้ว" จะย้ายไปปฏิทินทีมงานเอง'
+          : 'ปฏิทินหลัก: ทุกชิ้นที่โพสต์แล้ว (งานทีม + คลิป AI ที่โพสต์แล้ว) และงานที่ทีมวางแผนไว้'}
+      </div>
+
       <div className="calendar-legend" aria-label="คำอธิบายสี">
-        <span><i className="sw sw-ai" /><span className="ai-badge">AI</span>คอนเทนต์ AI (ALMANAC)</span>
-        <span><i className="sw sw-video" />วิดีโอของทีม</span>
-        <span><i className="sw sw-image" />ภาพของทีม</span>
+        {view === 'team' ? (
+          <>
+            <span><i className="sw sw-video" />วิดีโอของทีม</span>
+            <span><i className="sw sw-image" />ภาพของทีม</span>
+            <span><i className="sw sw-ai" /><span className="ai-badge">AI</span>คลิป AI ที่โพสต์แล้ว</span>
+          </>
+        ) : (
+          <span><i className="sw sw-ai" /><span className="ai-badge">AI</span>คลิป AI (Susan → edit → ALMANAC)</span>
+        )}
         <span className="legend-dot-note">จุดหน้าชื่อ = สถานะ</span>
       </div>
 
