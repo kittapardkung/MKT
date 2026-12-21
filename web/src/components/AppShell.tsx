@@ -29,6 +29,7 @@ import {
 } from '@/lib/date-utils';
 import type { AgentId, Bootstrap, Idea, IdeaInterest, Lead, MixGroup, Post, PostStatus } from '@/lib/types';
 import { errMsg } from '@/lib/err';
+import { isAiPost } from '@/lib/post-kind';
 import {
   Zap,
   LayoutDashboard,
@@ -53,6 +54,7 @@ import SusanPage from '@/components/SusanPage';
 import TimelinePage from '@/components/TimelinePage';
 import LeadsOverviewPage from '@/components/LeadsOverviewPage';
 import AdsTeamPage from '@/components/AdsTeamPage';
+import TeamChecklist from '@/components/TeamChecklist';
 import { LEAD_MONTH_GOAL, ORIGIN_NOTE, bkkMonth, bkkToday, monthLeadCounts } from '@/lib/lead-metrics';
 
 const STATUS_LABELS: Record<PostStatus, string> = {
@@ -95,13 +97,6 @@ function channelClass(channel: string) {
 
 function formatChipClass(format: string) {
   return format === 'วิดีโอ' ? 'chip-video' : 'chip-image';
-}
-
-/* คอนเทนต์ที่ AI ทำ (ALMANAC ลงปฏิทินให้ · id P-ALM-<brief_id> · tags ALMANAC / เสียงAI) → สีม่วงแยกจากงานทีม */
-function isAiPost(p: Pick<Post, 'id' | 'owner' | 'tags'>) {
-  const tags = (p.tags || '').toUpperCase();
-  // งานAI = ร่าง/งานตัดต่อของทีม AI (Susan → edit) ก่อนถึงมือ ALMANAC
-  return p.owner === 'ALMANAC' || (p.id || '').startsWith('P-ALM-') || (p.id || '').startsWith('P-SUS-') || tags.includes('ALMANAC') || tags.includes('เสียงAI'.toUpperCase()) || tags.includes('งานAI'.toUpperCase());
 }
 
 /* ปฏิทินแยก 2 แบบ (ปัน 21 ธ.ค. 2569):
@@ -231,6 +226,7 @@ type PostForm = {
   caption: string;
   content_type: string;
   is_viral: boolean;
+  is_personal_brand: boolean;
   comment: string;
 };
 
@@ -249,6 +245,7 @@ const emptyPostForm = (me: string): PostForm => ({
   caption: '',
   content_type: '',
   is_viral: false,
+  is_personal_brand: false,
   comment: '',
 });
 
@@ -460,6 +457,7 @@ export default function AppShell() {
       caption: p.caption || '',
       content_type: p.content_type || '',
       is_viral: !!p.is_viral,
+      is_personal_brand: !!p.is_personal_brand,
       comment: '',
     });
     setPostModalOpen(true);
@@ -490,6 +488,10 @@ export default function AppShell() {
       is_viral: postForm.content_type === 'Push' ? postForm.is_viral : false,
       comment: postForm.comment,
     };
+
+    // คอลัมน์ posts.is_personal_brand มาจาก supabase/migrate_team_tasks.sql — ส่งเฉพาะเมื่อฐานข้อมูลมีคอลัมน์แล้ว
+    const hasPbColumn = (data?.posts || []).some((p) => 'is_personal_brand' in p);
+    if (hasPbColumn) Object.assign(input, { is_personal_brand: postForm.format === 'วิดีโอ' ? postForm.is_personal_brand : false });
 
     runAction(async () => {
       if (editingPost) await savePost(editingPost.id, input, data?.me || '');
@@ -814,7 +816,16 @@ export default function AppShell() {
             />
           )}
 
-          {page === 'board' && <BoardPage posts={filteredPosts} onOpenPost={openPost} />}
+          {page === 'board' && (
+            <BoardPage
+              posts={filteredPosts}
+              allPosts={data?.posts || []}
+              leads={data?.leads || []}
+              me={data?.me || ''}
+              role={data?.role || 'creative'}
+              onOpenPost={openPost}
+            />
+          )}
 
           {page === 'tablePage' && <TablePage posts={filteredPosts} rangeLabel={range.label} onOpenPost={openPost} />}
 
@@ -2101,17 +2112,48 @@ function CalendarPage({
   );
 }
 
-/* บอร์ดคิวงานหน้าเดียว แบ่ง 2 ส่วน: งานทีม (คน) กับ งาน AI (ALMANAC · P-ALM-*) — ใช้ isAiPost ตัวเดียวกับปฏิทิน งานแต่ละชิ้นอยู่ส่วนเดียวเท่านั้น */
-function BoardPage({ posts, onOpenPost }: { posts: Post[]; onOpenPost: (p: Post) => void }) {
+/* บอร์ดคิวงานหน้าเดียว 2 แท็บ (ไม่เพิ่มเมนู):
+   - เช็กลิสต์ทีมรายสัปดาห์ (ปันสั่ง 21 ธ.ค. 2569) = ค่าเริ่มต้น ใช้ประชุมทีม: Marketing ทำอะไร · AI ปล่อยอะไร · อะไรตกหล่น · ปุ่มส่งงาน
+   - คิวคอนเทนต์ = บอร์ดเดิม แบ่ง งานทีม (คน) กับ งาน AI (ALMANAC · P-ALM-*) ด้วย isAiPost ตัวเดียวกับปฏิทิน */
+function BoardPage({
+  posts,
+  allPosts,
+  leads,
+  me,
+  role,
+  onOpenPost,
+}: {
+  posts: Post[];
+  allPosts: Post[];
+  leads: Lead[];
+  me: string;
+  role: 'editor' | 'creative';
+  onOpenPost: (p: Post) => void;
+}) {
+  const [tab, setTab] = useState<'checklist' | 'queue'>('checklist');
   const teamPosts = posts.filter((p) => !isAiPost(p));
   const aiPosts = posts.filter((p) => isAiPost(p));
   return (
     <>
       <h1>บอร์ดคิวงาน</h1>
-      <h2 className="board-section-title">งานทีม <span className="num">({teamPosts.length})</span></h2>
-      <BoardColumns posts={teamPosts} onOpenPost={onOpenPost} ai={false} />
-      <h2 className="board-section-title board-section-ai"><span className="ai-badge">AI</span>งาน AI · Susan → edit → ALMANAC <span className="num">({aiPosts.length})</span></h2>
-      <BoardColumns posts={aiPosts} onOpenPost={onOpenPost} ai />
+      <div className="calendar-view-tabs" role="tablist" aria-label="เลือกมุมมอง">
+        <button role="tab" aria-selected={tab === 'checklist'} className={`cal-tab ${tab === 'checklist' ? 'active' : ''}`} onClick={() => setTab('checklist')}>
+          เช็กลิสต์ทีมรายสัปดาห์
+        </button>
+        <button role="tab" aria-selected={tab === 'queue'} className={`cal-tab ${tab === 'queue' ? 'active' : ''}`} onClick={() => setTab('queue')}>
+          คิวคอนเทนต์ <span className="num">({posts.length})</span>
+        </button>
+      </div>
+      {tab === 'checklist' ? (
+        <TeamChecklist posts={allPosts} leads={leads} me={me} role={role} onOpenPost={onOpenPost} />
+      ) : (
+        <>
+          <h2 className="board-section-title">งานทีม <span className="num">({teamPosts.length})</span></h2>
+          <BoardColumns posts={teamPosts} onOpenPost={onOpenPost} ai={false} />
+          <h2 className="board-section-title board-section-ai"><span className="ai-badge">AI</span>งาน AI · Susan → edit → ALMANAC <span className="num">({aiPosts.length})</span></h2>
+          <BoardColumns posts={aiPosts} onOpenPost={onOpenPost} ai />
+        </>
+      )}
     </>
   );
 }
@@ -2370,6 +2412,18 @@ function PostModal({
                 style={{ width: 'auto' }}
               />
               <label htmlFor="is_viral" style={{ margin: 0 }}>เป็น Viral Content</label>
+            </div>
+          )}
+          {form.format === 'วิดีโอ' && (
+            <div className="field" style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 20 }}>
+              <input
+                type="checkbox"
+                id="is_personal_brand"
+                checked={form.is_personal_brand}
+                onChange={(e) => set('is_personal_brand', e.target.checked)}
+                style={{ width: 'auto' }}
+              />
+              <label htmlFor="is_personal_brand" style={{ margin: 0 }}>Personal brand (ยืนพูดหน้ากล้อง)</label>
             </div>
           )}
           <div className="field"><label>ลิงก์โพสต์</label><input value={form.post_url} onChange={(e) => set('post_url', e.target.value)} placeholder="https://..." /></div>

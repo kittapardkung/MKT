@@ -24,6 +24,7 @@ export type Post = {
   post_url: string;
   content_type: ContentType | null;
   is_viral: boolean;
+  is_personal_brand?: boolean; // คลิปที่ปัน/คนโชว์รูมยืนพูดหน้ากล้อง (นับในเช็กลิสต์ทีมรายสัปดาห์)
 };
 
 export type Tag = {

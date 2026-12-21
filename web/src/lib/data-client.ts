@@ -117,6 +117,7 @@ export type PostInput = {
   tags: string;
   content_type: string | null;
   is_viral: boolean;
+  is_personal_brand?: boolean; // ส่งเฉพาะเมื่อฐานข้อมูลมีคอลัมน์แล้ว (migrate_team_tasks.sql)
   comment?: string;
 };
 
