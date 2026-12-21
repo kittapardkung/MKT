@@ -10,6 +10,7 @@ import { fetchAdsTeam } from '@/lib/data-client';
 import { ReportCard } from '@/components/AgentReportPage';
 import { ChartColumn, ChartLine, GraduationCap, LayoutDashboard, Lightbulb, ScrollText, Wallet, type LucideIcon } from 'lucide-react';
 import type { AgentReport, Lead } from '@/lib/types';
+import { LEAD_MONTH_GOAL, bkkMonth, isBuyLead, monthLeadCounts } from '@/lib/lead-metrics';
 
 type Bundle = Awaited<ReturnType<typeof fetchAdsTeam>>;
 
@@ -486,14 +487,14 @@ export default function AdsTeamPage({ initial, reports = [], leads = [] }: { ini
       <div className="agent-header agent-ads">
         <span className="agent-badge">ADS</span>
         <div>
-          <h1 style={{ margin: 0 }}>{newMonth
+          <h1 style={{ margin: 0 }}>{newMonth || G
               ? G
                 ? `เป้า ${TH_MON[+nowMonth.slice(5) - 1]} ${n0(G.leads)} ลีดซื้อ · งบไม่เกิน ${baht(G.cap)} (${baht(G.daily)}/วัน)`
                 : `ทีม Ads · ${thMonth(nowMonth)} · เป้ารอปันกำหนด`
               : R.goal?.title || 'ทีม Ads · ฉบับเต็ม'}</h1>
           <div className="meta">
             อัปเดต {thDateTime(R.generated_at)} · ข้อมูลโฆษณาถึง {thDate(newMonth && cpUntil ? cpUntil : R.data_until)} · ลีดจาก{' '}
-            {newMonth ? `Supabase crm (นับสดตั้งแต่ 1 ${TH_MON[+nowMonth.slice(5) - 1]})` : R.sources?.sheet || '–'} ·{' '}
+            {`Supabase crm (นับสดตั้งแต่ 1 ${TH_MON[+nowMonth.slice(5) - 1]})`} ·{' '}
             {R.run_type === 'scheduled' ? 'รอบอัตโนมัติ' : 'รอบสั่งงานเอง'} ·{' '}
             <a href={source} target="_blank" rel="noopener noreferrer">
               เปิด Artifact ↗
@@ -502,9 +503,9 @@ export default function AdsTeamPage({ initial, reports = [], leads = [] }: { ini
         </div>
       </div>
 
-      {newMonth ? (
-        <>
-          <NewMonthStrip month={nowMonth} CP={CP} leads={leads} />
+      {/* เดือนปัจจุบันใช้แถบนับสดเสมอ (ไม่ใช้ตัวเลขลีดที่ทีม Ads เขียนค้างไว้ใน ads-team.json) */}
+      <NewMonthStrip month={nowMonth} CP={CP} leads={leads} mtd={R.mtd} />
+      {newMonth && (
           <details className="card at-prevmonth">
             <summary>
               <b>สรุปปิดเดือน {thMonth(prevMonth)} (เดือนที่แล้ว)</b>
@@ -514,9 +515,6 @@ export default function AdsTeamPage({ initial, reports = [], leads = [] }: { ini
             </summary>
             <GoalStrip R={R} bare goal={prevGoal} month={prevMonth} />
           </details>
-        </>
-      ) : (
-        <GoalStrip R={R} />
       )}
 
       <nav className="at-tabs" role="tablist">
@@ -551,22 +549,24 @@ export default function AdsTeamPage({ initial, reports = [], leads = [] }: { ini
 }
 
 const TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-const bkkMonth = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7);
 const thMonth = (ym?: string) => (ym && /^\d{4}-\d{2}/.test(ym) ? `${TH_MON[+ym.slice(5, 7) - 1]} ${+ym.slice(0, 4) + 543}` : ym || '');
-// ตัวเลขอ้างอิงที่ทีม Ads เสนอ (ยังไม่ใช่งบอนุมัติ) — ลบ/เปลี่ยนเมื่อปันกำหนดงบจริง
-// เป้า/เพดานที่ปันกำหนดเอง (ไม่มี = แสดง "รอปันกำหนด")
-const MONTH_GOAL: Record<string, { leads: number; cap: number; daily: number; note: string }> = {
-  '2026-12': { leads: 150, cap: 23250, daily: 750, note: 'ปันกำหนด 2 ธ.ค.: เป้า 150 เบอร์ · งบ ฿750/วัน × 31 วัน' },
-};
+// เป้า/เพดานรายเดือน + นิยามลีด อยู่ที่ '@/lib/lead-metrics' ที่เดียว (ใช้ร่วมกับหน้า Dashboard)
+const MONTH_GOAL = LEAD_MONTH_GOAL;
 
-function NewMonthStrip({ month, CP, leads }: { month: string; CP: any; leads: Lead[] }) {
-  // ลีดซื้อ = ลีดใน CRM ที่สร้างตั้งแต่วันที่ 1 ของเดือน และไม่มีคำว่า "เช่า" (นิยามเดียวกับทีม Ads)
-  const mine = leads.filter((l) => (l.created_date || '').slice(0, 7) === month);
-  const buy = mine.filter((l) => !/เช่า/.test(`${l.interested_model || ''} ${l.source || ''}`)).length;
-  const rent = mine.length - buy;
+function NewMonthStrip({ month, CP, leads, mtd }: { month: string; CP: any; leads: Lead[]; mtd?: any }) {
+  // ลีดซื้อ = นับสดจาก CRM ด้วยนิยามกลาง (lib/lead-metrics) — ตัวเลขเดียวกับหน้า Dashboard เสมอ
+  const { buy, rent } = monthLeadCounts(leads, month);
   const days: any[] = (CP?.daily_total || []).filter((d: any) => String(d.date).slice(0, 7) === month);
-  const spend = days.length ? days.reduce((t, d) => t + (d.spend || 0), 0) : null;
-  const spendUntil = days.length ? days[days.length - 1].date : null;
+  let spend: number | null = days.length ? days.reduce((t, d) => t + (d.spend || 0), 0) : null;
+  let spendUntil: string | null = days.length ? days[days.length - 1].date : null;
+  // งบ: ใช้แหล่งที่ใหม่กว่าระหว่าง ads-campaigns.json กับ mtd ของรายงานทีม Ads (Meta ยังไม่มีทางดึงสดในเบราว์เซอร์)
+  if (mtd?.month === month && isNum(mtd.spend) && mtd.day) {
+    const mtdUntil = `${month}-${String(mtd.day).padStart(2, '0')}`;
+    if (!spendUntil || mtdUntil > spendUntil) {
+      spend = mtd.spend;
+      spendUntil = mtdUntil;
+    }
+  }
   const cpl = isNum(spend) && buy > 0 ? spend / buy : null;
   const G = MONTH_GOAL[month];
   const dim = new Date(+month.slice(0, 4), +month.slice(5), 0).getDate();
@@ -683,7 +683,7 @@ function GoalStrip({ R, bare, goal, month }: { R: any; bare?: boolean; goal?: an
 
 /* ---------------- ข้อมูลรายวันสด (Meta + CRM) ---------------- */
 // ลีดซื้อ = ไม่มีคำว่า "เช่า" ใน interested_model/source (นิยามเดียวกับทีม Ads)
-const isRent = (l: Lead) => /เช่า/.test(`${l.interested_model || ''} ${l.source || ''}`);
+const isRent = (l: Lead) => !isBuyLead(l);
 function leadsByDay(leads: Lead[]) {
   const m = new Map<string, { buy: number; rent: number; hot_buy: number }>();
   for (const l of leads) {
@@ -792,7 +792,7 @@ function BookingsPanel({ BK, leads }: { BK: any; leads: Lead[] }) {
   const tKey = tKeys.find((k) => k === now) || tKeys.find((k) => k > now);
   const T = tKey ? BK.targets[tKey] : null;
   const started = !!tKey && tKey <= now;
-  const livePhones = started ? leads.filter((l) => (l.created_date || '').slice(0, 7) === tKey).length : null;
+  const livePhones = started && tKey ? monthLeadCounts(leads, tKey).buy : null;
   const tRow = rows.find((r) => r.key === tKey);
   const needRate = T ? T.bookings / T.phones : null;
   const phonesAtKpi = T ? Math.ceil(T.bookings / min) : null;
@@ -898,8 +898,13 @@ function BookingsPanel({ BK, leads }: { BK: any; leads: Lead[] }) {
 /* ---------------- ภาพรวม ---------------- */
 function Overview({ R, CP, PROPS, go, cards, leads, oldMonth, BK }: { R: any; CP?: any; PROPS: any[]; go: (k: string) => void; cards: Cards; leads: Lead[]; oldMonth?: string; BK?: any }) {
   const g = R.goal || {};
-  // ตัวเลขเดือนนี้นับสด (Meta ads-campaigns.json + CRM) เมื่อ mtd ของรายงานยังเป็นเดือนก่อน
-  const live = useMemo(() => (oldMonth ? liveMonth(bkkMonth(), CP, leads) : null), [oldMonth, CP, leads]);
+  // ตัวเลขเดือนนี้: ใช้ชุดนับสด (Meta ใน ads-campaigns.json + CRM) ถ้าใหม่กว่าหรือเท่ากับ mtd ที่ทีม Ads เขียนไว้
+  const live = useMemo(() => {
+    const L = liveMonth(bkkMonth(), CP, leads);
+    if (!L) return null;
+    const md = R.mtd?.month === L.month && R.mtd?.day ? `${L.month}-${String(R.mtd.day).padStart(2, '0')}` : '';
+    return oldMonth || !md || L.until >= md ? L : null;
+  }, [oldMonth, CP, leads, R.mtd]);
   const m = live || R.mtd || {},
     a1 = live ? { chats: live.chats_sales, rate: live.rate } : R.agent1 || {};
   const [range, setRange] = useState<'45' | 'all'>('45');
@@ -921,7 +926,7 @@ function Overview({ R, CP, PROPS, go, cards, leads, oldMonth, BK }: { R: any; CP
         </div>
       )}
       <BookingsPanel BK={BK} leads={leads} />
-      {oldMonth && (live ? (
+      {(oldMonth || live) && (live ? (
         <p className="at-snote">ตัวเลขด้านล่าง = {thMonth(live.month)} นับสด: งบ/แชทจาก Meta ถึง {thDate(live.until)} · ลีดจาก CRM</p>
       ) : (
         <p className="at-snote">ตัวเลขชุดด้านล่างเป็นของ {thMonth(oldMonth)} (ทีม Ads ยังไม่อัปเดตเป็นเดือนนี้) · ตัวเลขเดือนนี้ดูที่แถบเป้าด้านบน</p>
@@ -931,7 +936,14 @@ function Overview({ R, CP, PROPS, go, cards, leads, oldMonth, BK }: { R: any; CP
         <Kpi l="ต้นทุน/แชทซื้อ" v={baht(m.cost_per_chat_buy)} />
         <Kpi l="แชท (ซื้อ / เช่า)" v={`${n0(m.chats_sales ?? a1.chats)} / ${n0(m.chats_rental)}`} />
         <Kpi l="แชท → ลีด" v={isNum(a1.rate) ? (a1.rate * 100).toFixed(0) + '%' : '–'} />
-        <Kpi l="ลีดซื้อ / เช่า" v={`${n0(m.leads_buy)} / ${n0(m.leads_rent)}`} />
+        <Kpi
+          l={oldMonth && !live ? 'ลีดซื้อ / เช่า' : 'ลีดซื้อ / เช่า (สด)'}
+          v={(() => {
+            if (oldMonth && !live) return `${n0(m.leads_buy)} / ${n0(m.leads_rent)}`;
+            const c = monthLeadCounts(leads, bkkMonth());
+            return `${n0(c.buy)} / ${n0(c.rent)}`;
+          })()}
+        />
         <Kpi l="ร้อนซื้อ" v={`${n0(m.hot_buy)}${g.nov?.hot_buy ? ' / ' + g.nov.hot_buy : ''}`} />
         <Kpi l="งบหาเบอร์ (MSG)" v={baht(m.msg_spend)} />
         <Kpi l="Beary แก้ไข 7 วัน" v={String(bearyDone(PROPS).filter((p) => Date.now() - actTime(p) < 7 * 864e5).length)} />

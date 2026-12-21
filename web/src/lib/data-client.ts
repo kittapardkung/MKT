@@ -16,6 +16,30 @@ async function getRole(email: string): Promise<Role> {
   return data?.role === 'editor' ? 'editor' : 'creative';
 }
 
+const LEAD_COLUMNS =
+  'lead_id, created_date, created_time, customer_name, phone_number, interested_model, source, assigned_sales, lead_status, lead_temperature, sales_reply, follow_up_note';
+const LEAD_PAGE = 1000;
+
+/**
+ * โหลดลีดทั้งหมดสดจาก CRM (โปรเจกต์ wuling-service-management) ผ่าน view สาธารณะ public.leads_compat
+ * — แหล่งเดียวของตัวเลขลีดทุกหน้า · อ่านเป็นหน้าๆ ละ 1000 แถว เพราะ Supabase ตัดผลที่ 1000 แถวต่อคำขอ
+ */
+export async function fetchLeads(): Promise<Lead[]> {
+  const crm = createCrmClient();
+  const all: Lead[] = [];
+  for (let from = 0; ; from += LEAD_PAGE) {
+    const { data, error } = await crm
+      .from('leads_compat')
+      .select(LEAD_COLUMNS)
+      .order('lead_id', { ascending: true })
+      .range(from, from + LEAD_PAGE - 1);
+    if (error) throw error;
+    all.push(...((data || []) as Lead[]));
+    if (!data || data.length < LEAD_PAGE) break;
+  }
+  return all;
+}
+
 export async function fetchBootstrap(): Promise<Bootstrap> {
   const supabase = createClient();
 
@@ -24,8 +48,6 @@ export async function fetchBootstrap(): Promise<Bootstrap> {
   } = await supabase.auth.getUser();
   // TODO(auth-testing-bypass): ยังไม่ได้ล็อกอิน (ปิดบังคับล็อกอินไว้ชั่วคราว) — สมมติเป็น editor เพื่อทดสอบปุ่มอนุมัติได้
   const me = user?.email || 'ทดสอบระบบ (ยังไม่ได้ล็อกอิน)';
-
-  const crm = createCrmClient();
 
   const [role, postsRes, tagsRes, ideasRes, eventsRes, targetsRes, leadsRes, reportsRes] = await Promise.all([
     user ? getRole(me) : Promise.resolve<Role>('editor'),
@@ -36,11 +58,7 @@ export async function fetchBootstrap(): Promise<Bootstrap> {
     supabase.from('targets').select('key, label, target, period'),
     // ลีดย้ายไปบันทึกใน CRM (โปรเจกต์ wuling-service-management) แล้ว — อ่านผ่าน view
     // สาธารณะ public.leads_compat ที่ map มาจาก crm.leads ของโปรเจกต์นั้นแทนตาราง leads เดิม
-    crm
-      .from('leads_compat')
-      .select(
-        'lead_id, created_date, created_time, customer_name, phone_number, interested_model, source, assigned_sales, lead_status, lead_temperature, sales_reply, follow_up_note'
-      ),
+    fetchLeads(),
     // ตาราง agent_reports อาจยังไม่ถูกสร้าง (ต้องรัน migrate_agent_workflow.sql ก่อน) — ไม่ให้ล้มทั้งหน้าถ้ายังไม่มี
     // ไม่โหลดแถว adsteam-* (ข้อมูลดิบก้อนใหญ่ของหน้า "ทีม Ads · ฉบับเต็ม") ตอนเปิดแอป — หน้านั้นโหลดเอง
     supabase.from('agent_reports').select('*').not('id', 'like', 'adsteam-%').order('agent').order('sort_order'),
@@ -51,7 +69,6 @@ export async function fetchBootstrap(): Promise<Bootstrap> {
   if (ideasRes.error) throw ideasRes.error;
   if (eventsRes.error) throw eventsRes.error;
   if (targetsRes.error) throw targetsRes.error;
-  if (leadsRes.error) throw leadsRes.error;
 
   return {
     me,
@@ -61,7 +78,7 @@ export async function fetchBootstrap(): Promise<Bootstrap> {
     ideas: (ideasRes.data || []) as Idea[],
     events: eventsRes.data || [],
     targets: targetsRes.data || [],
-    leads: (leadsRes.data || []) as Lead[],
+    leads: leadsRes,
     agentReports: (reportsRes.data || []) as Bootstrap['agentReports'],
   };
 }
