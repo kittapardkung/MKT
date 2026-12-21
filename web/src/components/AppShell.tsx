@@ -53,7 +53,7 @@ import SusanPage from '@/components/SusanPage';
 import TimelinePage from '@/components/TimelinePage';
 import LeadsOverviewPage from '@/components/LeadsOverviewPage';
 import AdsTeamPage from '@/components/AdsTeamPage';
-import { LEAD_MONTH_GOAL, bkkMonth, bkkToday, monthLeadCounts } from '@/lib/lead-metrics';
+import { LEAD_MONTH_GOAL, ORIGIN_NOTE, bkkMonth, bkkToday, monthLeadCounts } from '@/lib/lead-metrics';
 
 const STATUS_LABELS: Record<PostStatus, string> = {
   DRAFT: 'ร่าง',
@@ -1445,6 +1445,19 @@ function LeadsTargetCard({ leads }: { leads: Lead[] }) {
           style={{ left: `${Math.min((dayOfMonth / daysInMonth) * 100, 100)}%` }}
           title={`ตามจังหวะควรได้ ~${expectedByNow} เบอร์ ณ วันนี้ (วันที่ ${dayOfMonth}/${daysInMonth})`}
         />
+      </div>
+      <div className="lead-target-split" style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 10, fontSize: 14 }}>
+        <span>
+          โฆษณา (Meta Ad) <b>{counts.ad}</b>
+          {goal?.ad ? ` / ${goal.ad}` : ''} เบอร์
+        </span>
+        <span>
+          ออร์แกนิก <b>{counts.organic}</b>
+          {goal?.organic ? ` / ~${goal.organic}` : ''} เบอร์
+        </span>
+        <span className="meta" title={ORIGIN_NOTE}>
+          ค่าประมาณ · {ORIGIN_NOTE}
+        </span>
       </div>
       <div className="meta" style={{ marginTop: 10 }}>
         วันนี้เป็นวันที่ {dayOfMonth} จาก {daysInMonth} วันของเดือน · ตามจังหวะควรได้ ~{expectedByNow} เบอร์

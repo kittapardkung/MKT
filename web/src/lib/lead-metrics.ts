@@ -6,6 +6,9 @@ import type { Lead } from '@/lib/types';
  * - แหล่งเดียว: Supabase crm (view public.leads_compat) ที่โหลดสดในเบราว์เซอร์ — ห้ามใช้ตัวเลขลีดที่ cache ไว้ใน json
  * - ลีด (เบอร์ลูกค้า) ของเดือน = ลีดที่ created_date อยู่ในเดือนนั้น (เวลาไทย) และไม่ใช่ลีดเช่า (ไม่มีคำว่า "เช่า")
  * - เป้ารายเดือนอยู่ที่ LEAD_MONTH_GOAL ที่เดียว
+ * - แหล่งที่มา (ปันอนุมัติ 21 ธ.ค. 2569 · อนุมานจากช่อง source เท่านั้น):
+ *     "Facebook Messenger" = ลีดจากโฆษณา (Meta Ad) · "Call Center / เจ้าของส่งเข้า" = ออร์แกนิก
+ *   CRM ไม่เก็บว่ามาจากโฆษณาตัวไหน ตัวเลขแยกนี้จึงเป็นค่าประมาณ ต้องมีป้าย "อนุมาน" ทุกที่ที่แสดง
  */
 
 export function isBuyLead(l: Pick<Lead, 'interested_model' | 'source'>): boolean {
@@ -26,15 +29,45 @@ export function leadsInMonth(leads: Lead[], month: string): Lead[] {
   return leads.filter((l) => (l.created_date || '').slice(0, 7) === month);
 }
 
-/** นับลีดซื้อ + ลีดเช่าของเดือน (นิยามเดียวกับหน้า ADS และหน้าภาพรวม) */
-export function monthLeadCounts(leads: Lead[], month: string): { buy: number; rent: number; all: number } {
+export type LeadOrigin = 'ad' | 'organic';
+
+/** แหล่งที่มาแบบอนุมาน: Call Center = ออร์แกนิก, ที่เหลือ (Facebook Messenger) = โฆษณา Meta */
+export function leadOrigin(l: Pick<Lead, 'source'>): LeadOrigin {
+  return /call\s*center|เจ้าของส่งเข้า/i.test(l.source || '') ? 'organic' : 'ad';
+}
+
+export const ORIGIN_LABEL: Record<LeadOrigin, string> = { ad: 'โฆษณา (Meta Ad)', organic: 'ออร์แกนิก' };
+export const ORIGIN_NOTE = 'แยกแบบอนุมาน: Facebook Messenger = โฆษณา · Call Center = ออร์แกนิก';
+
+/** นับลีดของเดือน (นิยามเดียวกับหน้า ADS และหน้าภาพรวม) · ad/organic นับเฉพาะลีดซื้อ */
+export function monthLeadCounts(
+  leads: Lead[],
+  month: string,
+): { buy: number; rent: number; all: number; ad: number; organic: number } {
   const mine = leadsInMonth(leads, month);
-  const buy = mine.filter(isBuyLead).length;
-  return { buy, rent: mine.length - buy, all: mine.length };
+  const buyLeads = mine.filter(isBuyLead);
+  const ad = buyLeads.filter((l) => leadOrigin(l) === 'ad').length;
+  return { buy: buyLeads.length, rent: mine.length - buyLeads.length, all: mine.length, ad, organic: buyLeads.length - ad };
+}
+
+/** ต้นทุนต่อเบอร์โฆษณา = งบ Meta ÷ ลีดโฆษณา (ไม่หารด้วยลีดออร์แกนิก) */
+export function costPerAdLead(spend: number | null | undefined, adLeads: number): number | null {
+  return typeof spend === 'number' && adLeads > 0 ? spend / adLeads : null;
 }
 
 /** เป้า/เพดานรายเดือนที่ปันกำหนด — ที่เดียวทั้งแอป (ไม่มี = "รอปันกำหนด") */
-export const LEAD_MONTH_GOAL: Record<string, { leads: number; cap: number; daily: number; note: string }> = {
+// ad / organic = เป้าแยกตามแหล่ง (ไม่มี = ยังไม่ได้ตั้ง) · เป้า ฿/เบอร์โฆษณา = cap ÷ ad
+export const LEAD_MONTH_GOAL: Record<
+  string,
+  { leads: number; cap: number; daily: number; note: string; ad?: number; organic?: number }
+> = {
   '2026-12': { leads: 150, cap: 23250, daily: 750, note: 'ปันกำหนด 2 ธ.ค.: เป้า 150 เบอร์ · งบ ฿750/วัน × 31 วัน' },
-  '2027-01': { leads: 185, cap: 23250, daily: 750, note: 'ปันกำหนด 14 ธ.ค.: เป้า 185 เบอร์/เดือน · งบโฆษณาคง ฿23,250' },
+  '2027-01': {
+    leads: 185,
+    cap: 23250,
+    daily: 750,
+    ad: 180,
+    organic: 35,
+    note: 'ปันกำหนด 14 ธ.ค.: เป้า 185 เบอร์/เดือน · งบโฆษณาคง ฿23,250 · เป้าแยก (ร่าง 21 ธ.ค.): โฆษณา ~180 ที่ ≤฿130/เบอร์ · ออร์แกนิก ~30–40',
+  },
 };

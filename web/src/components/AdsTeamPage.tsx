@@ -10,7 +10,7 @@ import { fetchAdsTeam } from '@/lib/data-client';
 import { ReportCard } from '@/components/AgentReportPage';
 import { ChartColumn, ChartLine, GraduationCap, LayoutDashboard, Lightbulb, ScrollText, Wallet, type LucideIcon } from 'lucide-react';
 import type { AgentReport, Lead } from '@/lib/types';
-import { LEAD_MONTH_GOAL, bkkMonth, isBuyLead, monthLeadCounts } from '@/lib/lead-metrics';
+import { LEAD_MONTH_GOAL, ORIGIN_NOTE, bkkMonth, costPerAdLead, isBuyLead, monthLeadCounts } from '@/lib/lead-metrics';
 
 type Bundle = Awaited<ReturnType<typeof fetchAdsTeam>>;
 
@@ -555,7 +555,7 @@ const MONTH_GOAL = LEAD_MONTH_GOAL;
 
 function NewMonthStrip({ month, CP, leads, mtd }: { month: string; CP: any; leads: Lead[]; mtd?: any }) {
   // ลีดซื้อ = นับสดจาก CRM ด้วยนิยามกลาง (lib/lead-metrics) — ตัวเลขเดียวกับหน้า Dashboard เสมอ
-  const { buy, rent } = monthLeadCounts(leads, month);
+  const { buy, rent, ad, organic } = monthLeadCounts(leads, month);
   const days: any[] = (CP?.daily_total || []).filter((d: any) => String(d.date).slice(0, 7) === month);
   let spend: number | null = days.length ? days.reduce((t, d) => t + (d.spend || 0), 0) : null;
   let spendUntil: string | null = days.length ? days[days.length - 1].date : null;
@@ -567,14 +567,15 @@ function NewMonthStrip({ month, CP, leads, mtd }: { month: string; CP: any; lead
       spendUntil = mtdUntil;
     }
   }
-  const cpl = isNum(spend) && buy > 0 ? spend / buy : null;
+  // ต้นทุน/เบอร์ = งบ Meta ÷ ลีดโฆษณา (Facebook Messenger) เท่านั้น — ไม่เอาลีดออร์แกนิกมาหาร
+  const cpl = costPerAdLead(spend, ad);
   const G = MONTH_GOAL[month];
   const dim = new Date(+month.slice(0, 4), +month.slice(5), 0).getDate();
   const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
   const day = today.slice(0, 7) === month ? +today.slice(8, 10) : dim;
   const paceLeads = G ? (G.leads * day) / dim : 0;
   const needPerDay = G && day < dim ? Math.max(0, G.leads - buy) / (dim - day + 1) : null;
-  const cplTarget = G ? G.cap / G.leads : null;
+  const cplTarget = G ? G.cap / (G.ad || G.leads) : null;
   const verdict = !G
     ? null
     : `${buy >= paceLeads ? 'ลีดตามแผน' : 'ลีดต่ำกว่าแผน'} (${n0(buy)} vs ควรได้ ≈${n0(Math.round(paceLeads))} ถึงวันที่ ${day})`;
@@ -590,6 +591,11 @@ function NewMonthStrip({ month, CP, leads, mtd }: { month: string; CP: any; lead
           <span className="at-mute">/ เป้า {G ? `${n0(G.leads)} เบอร์` : 'รอปันกำหนด'}</span>
         </div>
         {G && <Bar pct={(buy / G.leads) * 100} color={C.phone} marker={(day / dim) * 100} />}
+        <p className="foot">
+          โฆษณา (Meta Ad) <b>{n0(ad)}</b>
+          {G?.ad ? ` / ${n0(G.ad)}` : ''} · ออร์แกนิก <b>{n0(organic)}</b>
+          {G?.organic ? ` / ~${n0(G.organic)}` : ''} <span title={ORIGIN_NOTE}>(ค่าประมาณ · อนุมาน)</span>
+        </p>
         <p className="foot">
           นับสดจาก CRM · ไม่นับลีดเช่า{rent ? ` (เช่า ${n0(rent)})` : ''}
           {needPerDay != null ? ` · ต้องได้อีก ≈${needPerDay.toFixed(1)} เบอร์/วัน` : ''}
@@ -608,7 +614,7 @@ function NewMonthStrip({ month, CP, leads, mtd }: { month: string; CP: any; lead
           <Bar pct={(spend / G.cap) * 100} color={spend > (G.cap * day) / dim ? C.bad : C.spend} marker={(day / dim) * 100} />
         )}
         <p className="foot">
-          ต้นทุน/ลีด {cpl == null ? '–' : baht(cpl)}
+          ต้นทุน/เบอร์โฆษณา {cpl == null ? '–' : baht(cpl)}
           {cplTarget != null ? ` (เป้า ≤${baht(cplTarget)})` : ''}
           {G ? ` · งบตั้ง ${baht(G.daily)}/วัน` : ''}
           {spendUntil ? ' · วันล่าสุดยังไม่จบวัน' : ''}
@@ -944,6 +950,15 @@ function Overview({ R, CP, PROPS, go, cards, leads, oldMonth, BK }: { R: any; CP
             return `${n0(c.buy)} / ${n0(c.rent)}`;
           })()}
         />
+        {!(oldMonth && !live) && (
+          <Kpi
+            l="ลีดโฆษณา / ออร์แกนิก (อนุมาน)"
+            v={(() => {
+              const c = monthLeadCounts(leads, bkkMonth());
+              return `${n0(c.ad)} / ${n0(c.organic)}`;
+            })()}
+          />
+        )}
         <Kpi l="ร้อนซื้อ" v={`${n0(m.hot_buy)}${g.nov?.hot_buy ? ' / ' + g.nov.hot_buy : ''}`} />
         <Kpi l="งบหาเบอร์ (MSG)" v={baht(m.msg_spend)} />
         <Kpi l="Beary แก้ไข 7 วัน" v={String(bearyDone(PROPS).filter((p) => Date.now() - actTime(p) < 7 * 864e5).length)} />
