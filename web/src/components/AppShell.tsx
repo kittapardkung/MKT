@@ -9,6 +9,7 @@ import {
   createPost,
   deletePost,
   fetchBootstrap,
+  fetchLeads,
   promoteIdea,
   removeTag,
   savePost,
@@ -52,6 +53,7 @@ import SusanPage from '@/components/SusanPage';
 import TimelinePage from '@/components/TimelinePage';
 import LeadsOverviewPage from '@/components/LeadsOverviewPage';
 import AdsTeamPage from '@/components/AdsTeamPage';
+import { LEAD_MONTH_GOAL, bkkMonth, bkkToday, monthLeadCounts } from '@/lib/lead-metrics';
 
 const STATUS_LABELS: Record<PostStatus, string> = {
   DRAFT: 'ร่าง',
@@ -326,6 +328,29 @@ export default function AppShell() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time fetch on mount
     reload();
+  }, []);
+
+  // ตัวเลขลีดทุกหน้าต้องสดเสมอ: ดึงลีดจาก CRM ใหม่ทุก 60 วินาที และทุกครั้งที่กลับมาที่แท็บนี้
+  useEffect(() => {
+    let busy = false;
+    async function refreshLeads() {
+      if (busy || document.visibilityState !== 'visible') return;
+      busy = true;
+      try {
+        const leads = await fetchLeads();
+        setData((prev) => (prev ? { ...prev, leads } : prev));
+      } catch {
+        // ดึงไม่สำเร็จรอบนี้ → ใช้ชุดเดิมไปก่อน แล้วลองใหม่รอบถัดไป
+      } finally {
+        busy = false;
+      }
+    }
+    const timer = window.setInterval(refreshLeads, 60_000);
+    document.addEventListener('visibilitychange', refreshLeads);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshLeads);
+    };
   }, []);
 
   const range = useMemo(
@@ -1343,29 +1368,23 @@ function LeadsStatusBySalesCard({
   );
 }
 
-const LEAD_MONTHLY_TARGET = 100;
-
 function LeadsTargetCard({ leads }: { leads: Lead[] }) {
-  const now = useMemo(() => new Date(), []);
-  const thisMonthLeads = useMemo(
-    () =>
-      leads.filter((l) => {
-        const d = parseDate(l.created_date || '');
-        return d && d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-      }),
-    [leads, now]
-  );
+  // นิยามเดียวกับหน้า ADS: ลีดซื้อใน CRM ที่สร้างในเดือนนี้ (เวลาไทย) ไม่นับลีดเช่า · เป้าจาก LEAD_MONTH_GOAL
+  const month = bkkMonth();
+  const counts = monthLeadCounts(leads, month);
+  const goal = LEAD_MONTH_GOAL[month];
+  const LEAD_MONTHLY_TARGET = goal?.leads ?? 0;
 
-  const actual = thisMonthLeads.length;
-  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  const dayOfMonth = now.getDate();
+  const actual = counts.buy;
+  const daysInMonth = new Date(+month.slice(0, 4), +month.slice(5, 7), 0).getDate();
+  const dayOfMonth = +bkkToday().slice(8, 10);
   const expectedByNow = Math.round((LEAD_MONTHLY_TARGET * dayOfMonth) / daysInMonth);
-  const pct = Math.min(100, Math.round((actual / LEAD_MONTHLY_TARGET) * 100));
+  const pct = LEAD_MONTHLY_TARGET ? Math.min(100, Math.round((actual / LEAD_MONTHLY_TARGET) * 100)) : 0;
   const onPace = actual >= expectedByNow;
   const remainingDays = daysInMonth - dayOfMonth;
   const remainingTarget = Math.max(LEAD_MONTHLY_TARGET - actual, 0);
   const neededPerDay = remainingDays > 0 ? Math.ceil(remainingTarget / remainingDays) : remainingTarget;
-  const goalReached = actual >= LEAD_MONTHLY_TARGET;
+  const goalReached = !!goal && actual >= LEAD_MONTHLY_TARGET;
 
   return (
     <div className="card lead-target-card">
@@ -1373,16 +1392,20 @@ function LeadsTargetCard({ leads }: { leads: Lead[] }) {
         <div>
           <div className="lead-target-label">เป้าหมายหลัก · Lead Generation</div>
           <h2 style={{ margin: '4px 0 0' }}>
-            เบอร์ลูกค้าเดือน {MONTHS_TH[now.getMonth()]} {now.getFullYear() + 543}
+            เบอร์ลูกค้าเดือน {MONTHS_TH[+month.slice(5, 7) - 1]} {+month.slice(0, 4) + 543}
           </h2>
         </div>
+        {!goal ? (
+          <span className="badge pending">เป้ารอปันกำหนด</span>
+        ) : (
         <span className={`badge ${goalReached ? 'approved' : onPace ? 'approved' : 'pending'}`}>
           {goalReached ? 'ถึงเป้าหมายแล้ว 🎉' : onPace ? 'ตามจังหวะเป้าหมาย' : `ตามหลังเป้า ${expectedByNow - actual} เบอร์`}
         </span>
+        )}
       </div>
       <div className="lead-target-value">
         <span className="lead-target-num">{actual}</span>
-        <span className="lead-target-goal">/ {LEAD_MONTHLY_TARGET} เบอร์</span>
+        <span className="lead-target-goal">/ {goal ? `${LEAD_MONTHLY_TARGET} เบอร์` : 'เป้ารอปันกำหนด'}</span>
       </div>
       <div className="lead-target-track">
         <div className={`lead-target-fill ${onPace ? 'met' : ''}`} style={{ width: `${pct}%` }} />
@@ -1398,6 +1421,8 @@ function LeadsTargetCard({ leads }: { leads: Lead[] }) {
           <> · เหลืออีก {remainingTarget} เบอร์ ใน {remainingDays} วัน (เฉลี่ยวันละ {neededPerDay} เบอร์)</>
         )}
         {!goalReached && remainingDays <= 0 && <> · หมดเดือนแล้ว ยังขาดอีก {remainingTarget} เบอร์</>}
+        <br />
+        นับสดจาก CRM (อัปเดตทุก 1 นาที) · ไม่นับลีดเช่า{counts.rent ? ` (เช่า ${counts.rent})` : ''} · ตัวเลขเดียวกับหน้าทีม Ads
       </div>
     </div>
   );
