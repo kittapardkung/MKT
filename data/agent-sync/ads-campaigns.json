@@ -1,36 +1,36 @@
 {
  "agent": "ADSTEAM",
  "source": "Meta Ads (ระดับแคมเปญ รายวัน)",
- "updated_at": "2026-12-20T21:52:35.854Z",
- "data_until": "2026-12-20",
- "leads_until": "2026-12-20",
- "cutoff": "2026-11-06",
+ "updated_at": "2026-12-21T19:16:44.870Z",
+ "data_until": "2026-12-21",
+ "leads_until": "2026-12-21",
+ "cutoff": "2026-11-07",
  "rate": 0.33,
  "targets": {
   "cpl_all": 167,
   "cpl_msg": 167
  },
- "note": "งบ/แชท/engagement/ถูกใจ ดึงตรงจาก Meta ระดับแคมเปญ ถึง 20 ธ.ค. (วันล่าสุดอาจยังไม่จบวัน) · ลีดซื้อ: ถึง 30 พ.ย. จากทีม Ads, 1 ธ.ค.–20 ธ.ค. นับจาก crm (ยังไม่แยกลีดรายแคมเปญ) · แคมเปญที่หยุดก่อน 6 พ.ย. (เกิน 45 วัน) รวมเป็น \"แคมเปญที่หยุดแล้ว\" · สัปดาห์เริ่มวันจันทร์",
+ "note": "งบ/แชท/engagement/ถูกใจ ดึงตรงจาก Meta ระดับแคมเปญ ถึง 21 ธ.ค. · ลีดซื้อ: ถึง 30 พ.ย. จากทีม Ads, 1 ธ.ค.–21 ธ.ค. นับจาก crm (ยังไม่แยกลีดรายแคมเปญ) · แคมเปญที่หยุดก่อน 7 พ.ย. (เกิน 45 วัน) รวมเป็น \"แคมเปญที่หยุดแล้ว\" · สัปดาห์เริ่มวันจันทร์ · PORTA/Darion 30 พ.ย. หมดเวลา 21 ธ.ค. 12:00",
  "groups": [
   {
    "key": "120256489479770210",
    "kind": "msg",
    "name": "Darion · 30 พ.ย.",
    "status": "active",
-   "tag": "กำลังวิ่ง",
+   "tag": "หมดเวลา 21 ธ.ค. 12:00",
    "full_name": "SKB : MSG Wuling Chonburi Darion <30 NOV 69>",
    "first": "2026-11-30",
-   "last": "2026-12-20"
+   "last": "2026-12-21"
   },
   {
    "key": "120256489441320210",
    "kind": "msg",
    "name": "PORTA EV · 30 พ.ย.",
    "status": "active",
-   "tag": "กำลังวิ่ง",
+   "tag": "หมดเวลา 21 ธ.ค. 12:00",
    "full_name": "SKB : MSG Wuling Chonburi PORTA EV <30 NOV 69>",
    "first": "2026-11-30",
-   "last": "2026-12-20"
+   "last": "2026-12-21"
   },
   {
    "key": "120256479814890210",
@@ -40,14 +40,24 @@
    "tag": "กำลังวิ่ง",
    "full_name": "ALMANAC : MSG MINI EV มาถึงชลบุรี <29 NOV 69> 300.-",
    "first": "2026-11-29",
-   "last": "2026-12-20"
+   "last": "2026-12-21"
+  },
+  {
+   "key": "120255763860880210",
+   "kind": "msg",
+   "name": "Darion · 17 ต.ค.",
+   "status": "active",
+   "tag": "กำลังวิ่ง",
+   "full_name": "SKB : MSG Wuling Chonburi Darion <17 OCT 69> 400.-",
+   "first": "2026-10-17",
+   "last": "2026-12-21"
   },
   {
    "key": "120256667594200210",
    "kind": "msg",
    "name": "Test Drive",
-   "status": "active",
-   "tag": "กำลังวิ่ง",
+   "status": "recent",
+   "tag": "หยุด 20 ธ.ค.",
    "full_name": "SKB : MSG Wuling Chonburi Test Drive <11 - 20 DEC 69>",
    "first": "2026-12-11",
    "last": "2026-12-20"
@@ -61,16 +71,6 @@
    "full_name": "SKB : Follow Wuling Chonburi <22 JUN 69> 100-.",
    "first": "2026-08-01",
    "last": "2026-12-02"
-  },
-  {
-   "key": "120255763860880210",
-   "kind": "msg",
-   "name": "Darion · 17 ต.ค.",
-   "status": "recent",
-   "tag": "หยุด 30 พ.ย.",
-   "full_name": "SKB : MSG Wuling Chonburi Darion <17 OCT 69> 400.-",
-   "first": "2026-10-17",
-   "last": "2026-11-30"
   },
   {
    "key": "120252184365560210",
@@ -194,9 +194,9 @@
    "kind": "msg",
    "status": "ACTIVE",
    "bucket": "active",
-   "spend": 4131.54,
+   "spend": 4171.18,
    "first": "2026-11-30",
-   "last": "2026-12-20"
+   "last": "2026-12-21"
   },
   {
    "id": "120256489441320210",
@@ -205,9 +205,9 @@
    "kind": "msg",
    "status": "ACTIVE",
    "bucket": "active",
-   "spend": 7483.13,
+   "spend": 7548.63,
    "first": "2026-11-30",
-   "last": "2026-12-20"
+   "last": "2026-12-21"
   },
   {
    "id": "120256479814890210",
@@ -216,17 +216,17 @@
    "kind": "msg",
    "status": "ACTIVE",
    "bucket": "active",
-   "spend": 4908.71,
+   "spend": 5087.44,
    "first": "2026-11-29",
-   "last": "2026-12-20"
+   "last": "2026-12-21"
   },
   {
    "id": "120256667594200210",
    "name": "SKB : MSG Wuling Chonburi Test Drive <11 - 20 DEC 69>",
    "short": "Test Drive",
    "kind": "msg",
-   "status": "ACTIVE",
-   "bucket": "active",
+   "status": "PAUSED",
+   "bucket": "recent",
    "spend": 5146.99,
    "first": "2026-12-11",
    "last": "2026-12-20"
@@ -247,11 +247,11 @@
    "name": "SKB : MSG Wuling Chonburi Darion <17 OCT 69> 400.-",
    "short": "Darion · 17 ต.ค.",
    "kind": "msg",
-   "status": "PAUSED",
-   "bucket": "recent",
-   "spend": 12869.44,
+   "status": "ACTIVE",
+   "bucket": "active",
+   "spend": 12904.81,
    "first": "2026-10-17",
-   "last": "2026-11-30"
+   "last": "2026-12-21"
   },
   {
    "id": "120252184365560210",
@@ -967,6 +967,44 @@
    "rate": null,
    "rate_src": "ลีดจาก crm (ยังไม่มีอัตราแชท→ลีด รายแคมเปญ)",
    "leads_only_total": true
+  },
+  {
+   "key": "2026-12-21",
+   "label": "21–27 ธ.ค. (ถึง 21 ธ.ค.)",
+   "partial": true,
+   "spend": 319.24,
+   "by": {
+    "120256479814890210": {
+     "spend": 178.73,
+     "chats": 2,
+     "eng": 204,
+     "likes": 0
+    },
+    "120255763860880210": {
+     "spend": 35.37,
+     "chats": 0,
+     "eng": 1,
+     "likes": 0
+    },
+    "120256489441320210": {
+     "spend": 65.5,
+     "chats": 1,
+     "eng": 118,
+     "likes": 0
+    },
+    "120256489479770210": {
+     "spend": 39.64,
+     "chats": 1,
+     "eng": 13,
+     "likes": 0
+    }
+   },
+   "phones": 3,
+   "phones_sales": 3,
+   "phones_rent": 0,
+   "rate": null,
+   "rate_src": "ลีดจาก crm (ยังไม่มีอัตราแชท→ลีด รายแคมเปญ)",
+   "leads_only_total": true
   }
  ],
  "months": [
@@ -1132,26 +1170,26 @@
   },
   {
    "key": "2026-12",
-   "label": "ธ.ค. 2569 (ถึง 20 ธ.ค.)",
+   "label": "ธ.ค. 2569 (ถึง 21 ธ.ค.)",
    "partial": true,
-   "spend": 20356.76,
+   "spend": 20676.0,
    "by": {
     "120256489479770210": {
-     "spend": 3772.39,
-     "chats": 62,
-     "eng": 5292,
+     "spend": 3812.03,
+     "chats": 63,
+     "eng": 5305,
      "likes": 10
     },
     "120256489441320210": {
-     "spend": 6976.61,
-     "chats": 97,
-     "eng": 15602,
+     "spend": 7042.11,
+     "chats": 98,
+     "eng": 15720,
      "likes": 11
     },
     "120256479814890210": {
-     "spend": 4298.95,
-     "chats": 138,
-     "eng": 10427,
+     "spend": 4477.68,
+     "chats": 140,
+     "eng": 10631,
      "likes": 31
     },
     "120252195406340210": {
@@ -1165,10 +1203,16 @@
      "chats": 50,
      "eng": 8370,
      "likes": 11
+    },
+    "120255763860880210": {
+     "spend": 35.37,
+     "chats": 0,
+     "eng": 1,
+     "likes": 0
     }
    },
-   "phones": 91,
-   "phones_sales": 91,
+   "phones": 94,
+   "phones_sales": 94,
    "phones_rent": 0,
    "rate": null,
    "rate_src": "ลีดจาก crm (ยังไม่มีอัตราแชท→ลีด รายแคมเปญ)",
@@ -1707,6 +1751,10 @@
   {
    "date": "2026-12-20",
    "spend": 1803.48
+  },
+  {
+   "date": "2026-12-21",
+   "spend": 319.24
   }
  ],
  "daily": [
@@ -3182,6 +3230,17 @@
    "chats_buy": 10,
    "chats_rent": 0,
    "leads_buy": 6,
+   "leads_rent": 0
+  },
+  {
+   "date": "2026-12-21",
+   "spend": 319.24,
+   "spend_buy": 319.24,
+   "spend_rent": 0,
+   "spend_brand": 0,
+   "chats_buy": 4,
+   "chats_rent": 0,
+   "leads_buy": 3,
    "leads_rent": 0
   }
  ]
