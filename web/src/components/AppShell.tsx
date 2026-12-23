@@ -55,7 +55,7 @@ import TimelinePage from '@/components/TimelinePage';
 import LeadsOverviewPage from '@/components/LeadsOverviewPage';
 import AdsTeamPage from '@/components/AdsTeamPage';
 import TeamChecklist from '@/components/TeamChecklist';
-import { LEAD_MONTH_GOAL, ORIGIN_NOTE, bkkMonth, bkkToday, monthLeadCounts } from '@/lib/lead-metrics';
+import { LEAD_MONTH_GOAL, ORIGIN_LABEL, ORIGIN_NOTE, bkkMonth, bkkToday, monthLeadCounts, originSplit, originSplitText } from '@/lib/lead-metrics';
 
 const STATUS_LABELS: Record<PostStatus, string> = {
   DRAFT: 'ร่าง',
@@ -1459,11 +1459,11 @@ function LeadsTargetCard({ leads }: { leads: Lead[] }) {
       </div>
       <div className="lead-target-split" style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 10, fontSize: 14 }}>
         <span>
-          โฆษณา (Meta Ad) <b>{counts.ad}</b>
+          {ORIGIN_LABEL.ad} <b>{counts.ad}</b>
           {goal?.ad ? ` / ${goal.ad}` : ''} เบอร์
         </span>
         <span>
-          ออร์แกนิก <b>{counts.organic}</b>
+          {ORIGIN_LABEL.organic} (ออร์แกนิก) <b>{counts.organic}</b>
           {goal?.organic ? ` / ~${goal.organic}` : ''} เบอร์
         </span>
         <span className="meta" title={ORIGIN_NOTE}>
@@ -1803,7 +1803,7 @@ function DashboardPage({ posts, leads }: { posts: Post[]; leads: Lead[]; onOpenP
           )}
         </div>
       </div>
-      <div className="period-label">ช่วงที่แสดง: {range.label} · รวม {inRange.length} คอนเทนต์ · {leadsInRange.length} เบอร์</div>
+      <div className="period-label">ช่วงที่แสดง: {range.label} · รวม {inRange.length} คอนเทนต์ · {leadsInRange.length} เบอร์ ({originSplitText(originSplit(leadsInRange))})</div>
 
       <div className="spark-tabs">
         <button
@@ -1905,6 +1905,7 @@ function DashboardPage({ posts, leads }: { posts: Post[]; leads: Lead[]; onOpenP
             </span>
           </div>
           <div className="kpi-value">{leads.length}</div>
+          <div className="kpi-foot" title={ORIGIN_NOTE}>{originSplitText(originSplit(leads))}</div>
         </div>
         <div className="card kpi-cell">
           <div className="kpi-title">
@@ -1914,7 +1915,9 @@ function DashboardPage({ posts, leads }: { posts: Post[]; leads: Lead[]; onOpenP
             </span>
           </div>
           <div className="kpi-value">{leadsInRange.length}</div>
-          <div className="kpi-foot">{range.label}</div>
+          <div className="kpi-foot" title={ORIGIN_NOTE}>
+            {originSplitText(originSplit(leadsInRange))} · {range.label}
+          </div>
         </div>
         {leadStatusOrder.slice(0, 4).map((s) => (
           <div className="card kpi-cell" key={s}>

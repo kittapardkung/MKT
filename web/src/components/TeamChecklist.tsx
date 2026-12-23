@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { addDays, parseDate, sortPostDate, ymd } from '@/lib/date-utils';
 import { errMsg } from '@/lib/err';
-import { LEAD_MONTH_GOAL, ORIGIN_NOTE, bkkToday, monthLeadCounts } from '@/lib/lead-metrics';
+import { LEAD_MONTH_GOAL, ORIGIN_LABEL, ORIGIN_NOTE, bkkToday, monthLeadCounts } from '@/lib/lead-metrics';
 import { isAiPost } from '@/lib/post-kind';
 import {
   DEFAULT_OWNER,
@@ -334,7 +334,7 @@ export default function TeamChecklist({
                     {leadGoal ? ` / ${leadGoal.leads} เบอร์` : ' (ยังไม่ตั้งเป้า)'}
                   </div>
                   <div className="meta">
-                    โฆษณา {leadCounts.ad}{leadGoal?.ad ? `/${leadGoal.ad}` : ''} · ออร์แกนิก {leadCounts.organic}{leadGoal?.organic ? `/${leadGoal.organic}` : ''} · {ORIGIN_NOTE}
+                    {ORIGIN_LABEL.ad} {leadCounts.ad}{leadGoal?.ad ? `/${leadGoal.ad}` : ''} · {ORIGIN_LABEL.organic} {leadCounts.organic}{leadGoal?.organic ? `/${leadGoal.organic}` : ''} · {ORIGIN_NOTE}
                   </div>
                   {leadGoal && (
                     <div className="progress" style={{ marginTop: 6 }}>

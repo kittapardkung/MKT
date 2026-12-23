@@ -10,7 +10,7 @@ import { fetchAdsTeam } from '@/lib/data-client';
 import { ReportCard } from '@/components/AgentReportPage';
 import { ChartColumn, ChartLine, GraduationCap, LayoutDashboard, Lightbulb, ScrollText, Wallet, type LucideIcon } from 'lucide-react';
 import type { AgentReport, Lead } from '@/lib/types';
-import { LEAD_MONTH_GOAL, ORIGIN_NOTE, bkkMonth, costPerAdLead, isBuyLead, monthLeadCounts } from '@/lib/lead-metrics';
+import { LEAD_MONTH_GOAL, ORIGIN_LABEL, ORIGIN_NOTE, bkkMonth, costPerAdLead, isBuyLead, leadOrigin, monthLeadCounts } from '@/lib/lead-metrics';
 
 type Bundle = Awaited<ReturnType<typeof fetchAdsTeam>>;
 
@@ -592,8 +592,8 @@ function NewMonthStrip({ month, CP, leads, mtd }: { month: string; CP: any; lead
         </div>
         {G && <Bar pct={(buy / G.leads) * 100} color={C.phone} marker={(day / dim) * 100} />}
         <p className="foot">
-          โฆษณา (Meta Ad) <b>{n0(ad)}</b>
-          {G?.ad ? ` / ${n0(G.ad)}` : ''} · ออร์แกนิก <b>{n0(organic)}</b>
+          {ORIGIN_LABEL.ad} <b>{n0(ad)}</b>
+          {G?.ad ? ` / ${n0(G.ad)}` : ''} · {ORIGIN_LABEL.organic} (ออร์แกนิก) <b>{n0(organic)}</b>
           {G?.organic ? ` / ~${n0(G.organic)}` : ''} <span title={ORIGIN_NOTE}>(ค่าประมาณ · อนุมาน)</span>
         </p>
         <p className="foot">
@@ -691,14 +691,16 @@ function GoalStrip({ R, bare, goal, month }: { R: any; bare?: boolean; goal?: an
 // ลีดซื้อ = ไม่มีคำว่า "เช่า" ใน interested_model/source (นิยามเดียวกับทีม Ads)
 const isRent = (l: Lead) => !isBuyLead(l);
 function leadsByDay(leads: Lead[]) {
-  const m = new Map<string, { buy: number; rent: number; hot_buy: number }>();
+  const m = new Map<string, { buy: number; rent: number; hot_buy: number; ad: number; organic: number }>();
   for (const l of leads) {
     const d = (l.created_date || '').slice(0, 10);
     if (!d) continue;
-    const x = m.get(d) || { buy: 0, rent: 0, hot_buy: 0 };
+    const x = m.get(d) || { buy: 0, rent: 0, hot_buy: 0, ad: 0, organic: 0 };
     if (isRent(l)) x.rent++;
     else {
       x.buy++;
+      if (leadOrigin(l) === 'ad') x.ad++;
+      else x.organic++;
       if ((l.lead_temperature || '').toUpperCase() === 'HOT') x.hot_buy++;
     }
     m.set(d, x);
@@ -716,13 +718,22 @@ function mergeDaily(R: any, CP: any, leads: Lead[]) {
   const cpDays: any[] = CP?.daily?.length ? CP.daily : (CP?.daily_total || []).map((x: any) => ({ date: x.date, spend: x.spend, spend_buy: x.spend }));
   for (const c of cpDays) {
     if (c.date <= artLast) continue;
-    const l = c.date >= liveFrom ? live.get(c.date) || { buy: 0, rent: 0 } : null;
+    const l = c.date >= liveFrom ? live.get(c.date) || { buy: 0, rent: 0, ad: 0, organic: 0 } : null;
     map.set(c.date, {
       ...c,
       leads_buy: l ? l.buy : c.leads_buy ?? null,
       leads_rent: l ? l.rent : c.leads_rent ?? null,
+      leads_ad: l ? l.ad : c.leads_ad ?? null,
+      leads_organic: l ? l.organic : c.leads_organic ?? null,
       source: 'Meta + CRM สด',
     });
+  }
+  // แยกเบอร์ Meta / Call Center ทุกวันจาก CRM สด (รายงานทีม Ads เก่าไม่มีช่องนี้)
+  for (const [date, d] of map) {
+    if (date < liveFrom) continue;
+    const l = live.get(date) || { ad: 0, organic: 0 };
+    d.leads_ad = l.ad;
+    d.leads_organic = l.organic;
   }
   return [...map.values()].sort((a, b) => String(a.date).localeCompare(String(b.date)));
 }
@@ -737,6 +748,7 @@ function liveMonth(month: string, CP: any, leads: Lead[]) {
   const sum = (k: string) => days.reduce((t, d) => t + (d[k] || 0), 0);
   const mine = leads.filter((l) => (l.created_date || '').slice(0, 7) === month);
   const buy = mine.filter((l) => !isRent(l)).length;
+  const ad = mine.filter((l) => !isRent(l) && leadOrigin(l) === 'ad').length;
   const spend = sum('spend'),
     spendBuy = sum('spend_buy'),
     chatsBuy = sum('chats_buy');
@@ -749,10 +761,13 @@ function liveMonth(month: string, CP: any, leads: Lead[]) {
     chats_rental: sum('chats_rent'),
     leads_buy: buy,
     leads_rent: mine.length - buy,
+    leads_ad: ad,
+    leads_organic: buy - ad,
     hot_buy: mine.filter((l) => !isRent(l) && (l.lead_temperature || '').toUpperCase() === 'HOT').length,
-    cpl: buy ? spend / buy : null,
+    // งบ Meta ÷ เบอร์จาก Meta เท่านั้น (Call Center ไม่ได้มาจากงบโฆษณา)
+    cpl: ad ? spend / ad : null,
     cost_per_chat_buy: chatsBuy ? spendBuy / chatsBuy : null,
-    rate: chatsBuy ? buy / chatsBuy : null,
+    rate: chatsBuy ? ad / chatsBuy : null,
   };
 }
 function chartNotes(R: any, CP: any, leads: Lead[], daily: any[]) {
@@ -769,11 +784,12 @@ function chartNotes(R: any, CP: any, leads: Lead[], daily: any[]) {
   const pm = prevMonthOf(bkkMonth());
   const pmLeads = leads.filter((l) => (l.created_date || '').slice(0, 7) === pm);
   const pmBuy = pmLeads.filter((l) => !isRent(l)).length;
+  const pmAd = pmLeads.filter((l) => !isRent(l) && leadOrigin(l) === 'ad').length;
   const pmHot = pmLeads.filter((l) => !isRent(l) && (l.lead_temperature || '').toUpperCase() === 'HOT').length;
   const pmSpend = (CP?.months || []).find((x: any) => x.key === pm)?.spend;
   const out = [
-    `เดือนก่อน (${thMonth(pm)}): ลีดซื้อ ${n0(pmBuy)} · เช่า ${n0(pmLeads.length - pmBuy)} · ร้อนซื้อ ${n0(pmHot)} · งบ Meta ${baht(pmSpend)}` +
-      (isNum(pmSpend) && pmBuy ? ` · ≈${baht(pmSpend / pmBuy)}/ลีดซื้อ` : ''),
+    `เดือนก่อน (${thMonth(pm)}): ลีดซื้อ ${n0(pmBuy)} (${ORIGIN_LABEL.ad} ${n0(pmAd)} · ${ORIGIN_LABEL.organic} ${n0(pmBuy - pmAd)}) · เช่า ${n0(pmLeads.length - pmBuy)} · ร้อนซื้อ ${n0(pmHot)} · งบ Meta ${baht(pmSpend)}` +
+      (isNum(pmSpend) && pmAd ? ` · ≈${baht(pmSpend / pmAd)}/เบอร์ ${ORIGIN_LABEL.ad}` : ''),
     `งบ/แชทจาก Meta ถึง ${thDate(last)} (วันล่าสุดอาจยังไม่จบวัน) · ลีดนับสดจาก CRM ทุกครั้งที่เปิดหน้า · ข้อมูลถึง ${thDate(artLast)} มาจากรายงานทีม Ads`,
   ];
   return out;
@@ -798,7 +814,8 @@ function BookingsPanel({ BK, leads }: { BK: any; leads: Lead[] }) {
   const tKey = tKeys.find((k) => k === now) || tKeys.find((k) => k > now);
   const T = tKey ? BK.targets[tKey] : null;
   const started = !!tKey && tKey <= now;
-  const livePhones = started && tKey ? monthLeadCounts(leads, tKey).buy : null;
+  const liveC = started && tKey ? monthLeadCounts(leads, tKey) : null;
+  const livePhones = liveC ? liveC.buy : null;
   const tRow = rows.find((r) => r.key === tKey);
   const needRate = T ? T.bookings / T.phones : null;
   const phonesAtKpi = T ? Math.ceil(T.bookings / min) : null;
@@ -876,6 +893,11 @@ function BookingsPanel({ BK, leads }: { BK: any; leads: Lead[] }) {
               <span className="at-mute">/ {n0(T.phones)} เบอร์</span>
             </div>
             {started && <Bar pct={((livePhones || 0) / T.phones) * 100} color={C.phone} />}
+            {liveC && (
+              <p className="foot" title={ORIGIN_NOTE}>
+                {ORIGIN_LABEL.ad} {n0(liveC.ad)} · {ORIGIN_LABEL.organic} {n0(liveC.organic)} (อนุมาน)
+              </p>
+            )}
             <p className="foot">ถ้าปิดได้ {pctTxt(min, 0)} ตาม KPI → {n0(T.phones)} เบอร์ ≈ {n0(bookingsAtKpi)} จอง</p>
           </div>
           <div className="at-meter">
@@ -952,7 +974,7 @@ function Overview({ R, CP, PROPS, go, cards, leads, oldMonth, BK }: { R: any; CP
         />
         {!(oldMonth && !live) && (
           <Kpi
-            l="ลีดโฆษณา / ออร์แกนิก (อนุมาน)"
+            l={`เบอร์ ${ORIGIN_LABEL.ad} / ${ORIGIN_LABEL.organic} (อนุมาน)`}
             v={(() => {
               const c = monthLeadCounts(leads, bkkMonth());
               return `${n0(c.ad)} / ${n0(c.organic)}`;
@@ -990,7 +1012,8 @@ function Overview({ R, CP, PROPS, go, cards, leads, oldMonth, BK }: { R: any; CP
             ['งบฝั่งซื้อ', C.spend],
             ['งบเช่า', '#1b9aa8'],
             ['งบภาพลักษณ์', '#b58b00'],
-            ['ลีดซื้อ', C.phone],
+            [`เบอร์ ${ORIGIN_LABEL.ad}`, C.phone],
+            [`เบอร์ ${ORIGIN_LABEL.organic}`, '#8e5bd6'],
             ['ลีดเช่า', C.chat],
           ]}
         />
@@ -1003,7 +1026,8 @@ function Overview({ R, CP, PROPS, go, cards, leads, oldMonth, BK }: { R: any; CP
             { label: 'งบภาพลักษณ์', color: '#b58b00', values: daily.map((d) => d.spend_brand ?? 0) },
           ]}
           lines={[
-            { label: 'ลีดซื้อ', color: C.phone, values: daily.map((d) => d.leads_buy ?? d.phones_sales ?? null) },
+            { label: `เบอร์ ${ORIGIN_LABEL.ad}`, color: C.phone, values: daily.map((d) => d.leads_ad ?? d.leads_buy ?? d.phones_sales ?? null) },
+            { label: `เบอร์ ${ORIGIN_LABEL.organic}`, color: '#8e5bd6', values: daily.map((d) => d.leads_organic ?? null) },
             { label: 'ลีดเช่า', color: C.chat, values: daily.map((d) => d.leads_rent ?? null) },
           ]}
         />
