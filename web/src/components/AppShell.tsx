@@ -820,7 +820,6 @@ export default function AppShell() {
             <BoardPage
               posts={filteredPosts}
               allPosts={data?.posts || []}
-              leads={data?.leads || []}
               me={data?.me || ''}
               role={data?.role || 'creative'}
               onOpenPost={openPost}
@@ -2118,14 +2117,12 @@ function CalendarPage({
 function BoardPage({
   posts,
   allPosts,
-  leads,
   me,
   role,
   onOpenPost,
 }: {
   posts: Post[];
   allPosts: Post[];
-  leads: Lead[];
   me: string;
   role: 'editor' | 'creative';
   onOpenPost: (p: Post) => void;
@@ -2145,7 +2142,7 @@ function BoardPage({
         </button>
       </div>
       {tab === 'checklist' ? (
-        <TeamChecklist posts={allPosts} leads={leads} me={me} role={role} onOpenPost={onOpenPost} />
+        <TeamChecklist posts={allPosts} me={me} role={role} onOpenPost={onOpenPost} />
       ) : (
         <>
           <h2 className="board-section-title">งานทีม <span className="num">({teamPosts.length})</span></h2>

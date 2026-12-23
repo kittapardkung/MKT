@@ -237,6 +237,65 @@ export async function addCustomTask(monday: Date, input: { title: string; owner:
   await logTask('TASK_CREATE', row, 'TODO', '', who);
 }
 
+/* ---------- งานย่อยทีละชิ้น (ปันสั่ง 23 ธ.ค. 2569) ----------
+   งานที่มีเป้ามากกว่า 1 ชิ้น ต้องส่ง/ตรวจทีละชิ้น ไม่ใช่กดส่งทีเดียวทั้งก้อน
+   เก็บในตาราง team_tasks เดิม 1 แถวต่อ 1 ชิ้น: tpl_key = "<งานหลัก>#<ชิ้น>"
+   - ชิ้นที่ผูกกับคลิปในปฏิทิน: <ชิ้น> = id ของโพสต์ (คลิปเดียวส่งซ้ำไม่ได้ เพราะ week_start+tpl_key ห้ามซ้ำ)
+   - ชิ้นที่พิมพ์ชื่อเอง: <ชิ้น> = "m-..." */
+export function pieceParentKey(t: Pick<TeamTask, 'id' | 'tpl_key'>): string {
+  return t.tpl_key || t.id;
+}
+export function isPiece(t: Pick<TeamTask, 'tpl_key'>): boolean {
+  return (t.tpl_key || '').includes('#');
+}
+export function isMultiTask(t: Pick<TeamTask, 'target'>): boolean {
+  return (t.target || 0) > 1;
+}
+export function piecesOf(task: TeamTask, all: TeamTask[]): TeamTask[] {
+  const prefix = `${pieceParentKey(task)}#`;
+  return all
+    .filter((t) => (t.tpl_key || '').startsWith(prefix))
+    .sort((a, b) => (a.submitted_at || '').localeCompare(b.submitted_at || ''));
+}
+/** id โพสต์ในปฏิทินที่ชิ้นนี้ผูกอยู่ · null = พิมพ์ชื่อเอง */
+export function piecePostId(piece: Pick<TeamTask, 'tpl_key'>): string | null {
+  const ref = (piece.tpl_key || '').split('#').slice(1).join('#');
+  return ref && !ref.startsWith('m-') ? ref : null;
+}
+
+export async function submitPiece(
+  task: TeamTask,
+  input: { postId: string | null; title: string; note: string; link: string },
+  who: string,
+): Promise<void> {
+  const supabase = createClient();
+  const row = {
+    id: newId(),
+    week_start: task.week_start,
+    tpl_key: `${pieceParentKey(task)}#${input.postId || `m-${newId()}`}`,
+    title: input.title,
+    detail: '',
+    day_label: '',
+    owner: task.owner,
+    due_date: task.due_date,
+    target: null,
+    done_count: 0,
+    auto: null,
+    status: 'SUBMITTED',
+    submit_note: input.note,
+    submit_link: input.link,
+    submitted_by: task.owner || who,
+    submitted_at: new Date().toISOString(),
+    sort_order: 900,
+  };
+  const { error } = await supabase.from('team_tasks').insert(row);
+  if (error) {
+    if (error.code === '23505') throw new Error('คลิปนี้ส่งไปแล้ว');
+    throw error;
+  }
+  await logTask('TASK_SUBMIT', { title: `${task.title} · ${input.title}`, week_start: task.week_start }, 'SUBMITTED', input.note, who);
+}
+
 export async function updateTask(task: TeamTask, fields: Partial<TeamTask>, who: string, action?: string, comment = '') {
   const supabase = createClient();
   const { error } = await supabase.from('team_tasks').update(fields).eq('id', task.id);
