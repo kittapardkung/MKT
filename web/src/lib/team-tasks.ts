@@ -5,7 +5,7 @@ import { addDays, ymd } from '@/lib/date-utils';
  * เช็กลิสต์งานรายสัปดาห์ทีม Marketing (ปันสั่ง 21 ธ.ค. 2569)
  * - สัปดาห์เริ่มวันจันทร์ · งานประจำสัปดาห์ส่งภายในวันศุกร์ (ปันเลือก 21 ธ.ค.) · งานวันจันทร์ส่งวันจันทร์
  * - เทมเพลตอยู่ที่ WEEKLY_TEMPLATE ที่เดียว — แก้เป้า/งานที่นี่ แล้วสัปดาห์ใหม่ที่สร้างจะใช้ค่าใหม่
- * - ลีดดูรายเดือนเท่านั้น (ไม่แบ่งเป้ารายสัปดาห์) — งานวันจันทร์แสดงตัวเลขลีดเดือนนี้เทียบ LEAD_MONTH_GOAL
+ * - ตัดงานวันจันทร์ (ดูตัวเลขโฆษณา+ลีด, เช็กระบบรับแชท) ออก: ไม่อยู่ในกรอบงาน Marketing (ปันสั่ง 23 ธ.ค. 2569)
  */
 
 export type TeamTaskStatus = 'TODO' | 'DOING' | 'SUBMITTED' | 'DONE' | 'REDO';
@@ -75,19 +75,6 @@ const INTERVIEW_NO: Record<number, number> = { 1: 1, 2: 1, 3: 2, 4: 2 };
 export function weeklyTemplate(monday: Date): TemplateItem[] {
   const w = weekOfMonth(monday);
   const items: TemplateItem[] = [
-    {
-      key: 'mon-ads-leads',
-      title: 'ดูตัวเลขโฆษณา + ลีดเทียบเป้าเดือน',
-      detail: 'ลีดดูเป็นรายเดือน (ไม่แบ่งรายสัปดาห์) · ดูงบ/ต้นทุนต่อเบอร์ที่หน้า ADS',
-      day: 'mon',
-      auto: 'leads',
-    },
-    {
-      key: 'mon-chat',
-      title: 'เช็กระบบรับแชท',
-      detail: 'Messenger / LINE OA ตอบครบ ไม่มีแชทค้าง ข้อความตอบอัตโนมัติทำงาน',
-      day: 'mon',
-    },
     {
       key: 'ai-clips',
       title: 'คลิปสั้น AI 30 วิ 14 ชิ้น (วันละ 2)',
@@ -248,6 +235,65 @@ export async function addCustomTask(monday: Date, input: { title: string; owner:
   const { error } = await supabase.from('team_tasks').insert(row);
   if (error) throw error;
   await logTask('TASK_CREATE', row, 'TODO', '', who);
+}
+
+/* ---------- งานย่อยทีละชิ้น (ปันสั่ง 23 ธ.ค. 2569) ----------
+   งานที่มีเป้ามากกว่า 1 ชิ้น ต้องส่ง/ตรวจทีละชิ้น ไม่ใช่กดส่งทีเดียวทั้งก้อน
+   เก็บในตาราง team_tasks เดิม 1 แถวต่อ 1 ชิ้น: tpl_key = "<งานหลัก>#<ชิ้น>"
+   - ชิ้นที่ผูกกับคลิปในปฏิทิน: <ชิ้น> = id ของโพสต์ (คลิปเดียวส่งซ้ำไม่ได้ เพราะ week_start+tpl_key ห้ามซ้ำ)
+   - ชิ้นที่พิมพ์ชื่อเอง: <ชิ้น> = "m-..." */
+export function pieceParentKey(t: Pick<TeamTask, 'id' | 'tpl_key'>): string {
+  return t.tpl_key || t.id;
+}
+export function isPiece(t: Pick<TeamTask, 'tpl_key'>): boolean {
+  return (t.tpl_key || '').includes('#');
+}
+export function isMultiTask(t: Pick<TeamTask, 'target'>): boolean {
+  return (t.target || 0) > 1;
+}
+export function piecesOf(task: TeamTask, all: TeamTask[]): TeamTask[] {
+  const prefix = `${pieceParentKey(task)}#`;
+  return all
+    .filter((t) => (t.tpl_key || '').startsWith(prefix))
+    .sort((a, b) => (a.submitted_at || '').localeCompare(b.submitted_at || ''));
+}
+/** id โพสต์ในปฏิทินที่ชิ้นนี้ผูกอยู่ · null = พิมพ์ชื่อเอง */
+export function piecePostId(piece: Pick<TeamTask, 'tpl_key'>): string | null {
+  const ref = (piece.tpl_key || '').split('#').slice(1).join('#');
+  return ref && !ref.startsWith('m-') ? ref : null;
+}
+
+export async function submitPiece(
+  task: TeamTask,
+  input: { postId: string | null; title: string; note: string; link: string },
+  who: string,
+): Promise<void> {
+  const supabase = createClient();
+  const row = {
+    id: newId(),
+    week_start: task.week_start,
+    tpl_key: `${pieceParentKey(task)}#${input.postId || `m-${newId()}`}`,
+    title: input.title,
+    detail: '',
+    day_label: '',
+    owner: task.owner,
+    due_date: task.due_date,
+    target: null,
+    done_count: 0,
+    auto: null,
+    status: 'SUBMITTED',
+    submit_note: input.note,
+    submit_link: input.link,
+    submitted_by: task.owner || who,
+    submitted_at: new Date().toISOString(),
+    sort_order: 900,
+  };
+  const { error } = await supabase.from('team_tasks').insert(row);
+  if (error) {
+    if (error.code === '23505') throw new Error('คลิปนี้ส่งไปแล้ว');
+    throw error;
+  }
+  await logTask('TASK_SUBMIT', { title: `${task.title} · ${input.title}`, week_start: task.week_start }, 'SUBMITTED', input.note, who);
 }
 
 export async function updateTask(task: TeamTask, fields: Partial<TeamTask>, who: string, action?: string, comment = '') {
