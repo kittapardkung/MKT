@@ -5,7 +5,7 @@ import { addDays, ymd } from '@/lib/date-utils';
  * เช็กลิสต์งานรายสัปดาห์ทีม Marketing (ปันสั่ง 21 ธ.ค. 2569)
  * - สัปดาห์เริ่มวันจันทร์ · งานประจำสัปดาห์ส่งภายในวันศุกร์ (ปันเลือก 21 ธ.ค.) · งานวันจันทร์ส่งวันจันทร์
  * - เทมเพลตอยู่ที่ WEEKLY_TEMPLATE ที่เดียว — แก้เป้า/งานที่นี่ แล้วสัปดาห์ใหม่ที่สร้างจะใช้ค่าใหม่
- * - ลีดดูรายเดือนเท่านั้น (ไม่แบ่งเป้ารายสัปดาห์) — งานวันจันทร์แสดงตัวเลขลีดเดือนนี้เทียบ LEAD_MONTH_GOAL
+ * - ตัดงานวันจันทร์ (ดูตัวเลขโฆษณา+ลีด, เช็กระบบรับแชท) ออก: ไม่อยู่ในกรอบงาน Marketing (ปันสั่ง 23 ธ.ค. 2569)
  */
 
 export type TeamTaskStatus = 'TODO' | 'DOING' | 'SUBMITTED' | 'DONE' | 'REDO';
@@ -75,19 +75,6 @@ const INTERVIEW_NO: Record<number, number> = { 1: 1, 2: 1, 3: 2, 4: 2 };
 export function weeklyTemplate(monday: Date): TemplateItem[] {
   const w = weekOfMonth(monday);
   const items: TemplateItem[] = [
-    {
-      key: 'mon-ads-leads',
-      title: 'ดูตัวเลขโฆษณา + ลีดเทียบเป้าเดือน',
-      detail: 'ลีดดูเป็นรายเดือน (ไม่แบ่งรายสัปดาห์) · ดูงบ/ต้นทุนต่อเบอร์ที่หน้า ADS',
-      day: 'mon',
-      auto: 'leads',
-    },
-    {
-      key: 'mon-chat',
-      title: 'เช็กระบบรับแชท',
-      detail: 'Messenger / LINE OA ตอบครบ ไม่มีแชทค้าง ข้อความตอบอัตโนมัติทำงาน',
-      day: 'mon',
-    },
     {
       key: 'ai-clips',
       title: 'คลิปสั้น AI 30 วิ 14 ชิ้น (วันละ 2)',
