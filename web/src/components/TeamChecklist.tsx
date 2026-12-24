@@ -54,6 +54,19 @@ function stamp(v: string | null) {
   return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
+/** งานชิ้นเดียวที่ผลงานเป็นคลิป → เลือกคลิปจากปฏิทินตอนส่งได้ (งานหลายชิ้นเลือกได้ทุกงาน) */
+const CLIP_TASKS = new Set(['customer-video', 'interview-release']);
+const NOTE_MAX = 120;
+
+/** เติมลิงก์ + หมายเหตุจากคลิปในปฏิทิน (ปันสั่ง 23 ธ.ค. 2569: ไม่ต้องกรอกซ้ำ) */
+function fillFromPost(p: Post | undefined, withTitle: boolean) {
+  if (!p) return { link: '', note: '' };
+  const line = (p.caption || '').split('\n').map((x) => x.trim()).find(Boolean) || '';
+  const short = line.length > NOTE_MAX ? `${line.slice(0, NOTE_MAX).trimEnd()}…` : line;
+  const note = short || `${POST_STATUS_TH[p.status] || p.status} ${shortDate(p.date)} · ${p.channel}`;
+  return { link: p.post_url || p.final_link || p.src_link || '', note: withTitle ? `${p.title} · ${note}` : note };
+}
+
 function taskBadgeClass(s: TeamTask['status']) {
   if (s === 'DONE') return 'published';
   if (s === 'SUBMITTED') return 'pending';
@@ -144,18 +157,24 @@ export default function TeamChecklist({
   // ---------- คลิปในสัปดาห์ (จากปฏิทินคอนเทนต์) ----------
   const weekPosts = posts.filter((p) => p.date >= weekKey && p.date <= sundayKey).sort(sortPostDate);
   const aiPosts = weekPosts.filter((p) => isAiPost(p));
-  const pbPosts = weekPosts.filter((p) => p.is_personal_brand);
 
-  /** คลิปในปฏิทินที่นับเข้างานนี้ได้ */
-  function calendarPosts(t: TeamTask): Post[] {
-    if (t.auto === 'ai_clips') return aiPosts.filter((p) => p.format === 'วิดีโอ');
-    if (t.auto === 'personal_brand') return pbPosts;
-    return [];
-  }
-  /** คลิปที่อนุมัติ/โพสต์แล้วในปฏิทินและยังไม่เคยกดส่งเป็นชิ้น → นับว่าผ่าน ไม่ต้องส่งซ้ำ */
-  function calendarPassed(t: TeamTask): Post[] {
+  // คลิป AI นับจากปฏิทินอัตโนมัติ ไม่ต้องกดส่ง (ปันสั่ง 23 ธ.ค. 2569): รออนุมัติ = ส่งแล้ว · อนุมัติ/โพสต์ = ผ่าน
+  const isAutoCounted = (t: TeamTask) => t.auto === 'ai_clips';
+  function autoPosts(t: TeamTask): Post[] {
+    if (!isAutoCounted(t)) return [];
     const sentIds = new Set(piecesOf(t, rows).map(piecePostId));
-    return calendarPosts(t).filter((p) => DONE_POST.has(p.status) && !sentIds.has(p.id));
+    return aiPosts.filter((p) => p.format === 'วิดีโอ' && (p.status === 'REVIEW' || DONE_POST.has(p.status)) && !sentIds.has(p.id));
+  }
+  // งานที่คนต้องกดส่ง: เลือกคลิปของทีม (หรือคลิปที่ติ๊ก Personal brand) ในสัปดาห์นี้และ 7 วันก่อนหน้า
+  const pickFrom = ymd(addDays(monday, -7));
+  const pickable = posts
+    .filter((p) => p.format === 'วิดีโอ' && p.date >= pickFrom && p.date <= sundayKey && (!isAiPost(p) || p.is_personal_brand))
+    .sort(sortPostDate)
+    .reverse();
+  function choicesOf(t: TeamTask): Post[] {
+    if (isAutoCounted(t) || !(isMultiTask(t) || CLIP_TASKS.has(t.tpl_key || ''))) return [];
+    const sentIds = new Set(piecesOf(t, rows).map(piecePostId));
+    return pickable.filter((p) => !sentIds.has(p.id));
   }
   function progressOf(t: TeamTask): Progress {
     if (!isMultiTask(t)) {
@@ -164,8 +183,9 @@ export default function TeamChecklist({
       return { passed, waiting, redo: t.status === 'REDO' ? 1 : 0, sent: passed + waiting };
     }
     const pieces = piecesOf(t, rows);
-    const passed = pieces.filter((x) => x.status === 'DONE').length + calendarPassed(t).length;
-    const waiting = pieces.filter((x) => x.status === 'SUBMITTED').length;
+    const auto = autoPosts(t);
+    const passed = pieces.filter((x) => x.status === 'DONE').length + auto.filter((p) => DONE_POST.has(p.status)).length;
+    const waiting = pieces.filter((x) => x.status === 'SUBMITTED').length + auto.filter((p) => p.status === 'REVIEW').length;
     return { passed, waiting, redo: pieces.filter((x) => x.status === 'REDO').length, sent: passed + waiting };
   }
   /** สถานะของงานหลายชิ้นคำนวณจากชิ้นย่อย · งานชิ้นเดียวใช้สถานะที่บันทึกไว้ */
@@ -224,6 +244,7 @@ export default function TeamChecklist({
 
   const doneTasks = tasks.filter((t) => statusOf(t) === 'DONE').length;
   const sentTasks = tasks.filter((t) => ['SUBMITTED', 'DONE'].includes(statusOf(t))).length;
+  const pbTask = tasks.find((t) => t.auto === 'personal_brand');
   const isEditor = role === 'editor';
   const wom = weekOfMonth(monday);
 
@@ -236,6 +257,19 @@ export default function TeamChecklist({
     const from = piece || (isMultiTask(t) ? null : t);
     setSubmitting({ id: t.id, pieceId: piece?.id, postId: '', title: piece?.title || '', note: from?.submit_note || '', link: from?.submit_link || '' });
   }
+  /** เลือกคลิป → เติมลิงก์/หมายเหตุให้ โดยไม่ทับข้อความที่คนพิมพ์เอง */
+  function pickPost(t: TeamTask, postId: string) {
+    if (!submitting) return;
+    const list = choicesOf(t);
+    const before = fillFromPost(list.find((p) => p.id === submitting.postId), !isMultiTask(t));
+    const next = fillFromPost(list.find((p) => p.id === postId), !isMultiTask(t));
+    setSubmitting({
+      ...submitting,
+      postId,
+      link: !submitting.link || submitting.link === before.link ? next.link : submitting.link,
+      note: !submitting.note || submitting.note === before.note ? next.note : submitting.note,
+    });
+  }
   function confirmSubmit(t: TeamTask) {
     if (!submitting) return;
     const f = submitting;
@@ -243,10 +277,10 @@ export default function TeamChecklist({
     const link = f.link.trim();
     void act(async () => {
       if (isMultiTask(t) && !f.pieceId) {
-        const post = calendarPosts(t).find((p) => p.id === f.postId);
+        const post = choicesOf(t).find((p) => p.id === f.postId);
         const title = post?.title || f.title.trim();
         if (!title) throw new Error('เลือกคลิปจากปฏิทิน หรือพิมพ์ชื่อชิ้นงานก่อนส่ง');
-        await submitPiece(t, { postId: post?.id || null, title, note, link: link || post?.post_url || post?.final_link || '' }, me);
+        await submitPiece(t, { postId: post?.id || null, title, note, link }, me);
       } else {
         const row = f.pieceId ? rows.find((x) => x.id === f.pieceId) : t;
         if (!row) return;
@@ -360,7 +394,7 @@ export default function TeamChecklist({
         <div className="card kpi-cell">
           <div className="kpi-title">Personal brand</div>
           <div className="kpi-value">{passedOfAuto('personal_brand')}<span className="tc-of">/4–5</span></div>
-          <div className="meta">ติ๊กไว้ในปฏิทิน {pbPosts.length} ชิ้น</div>
+          <div className="meta">ส่งแล้ว {pbTask ? progressOf(pbTask).sent : 0} ชิ้น</div>
         </div>
         <div className={`card kpi-cell ${misses.length ? 'tc-kpi-miss' : ''}`}>
           <div className="kpi-title">ตกหล่น / รอตรวจ</div>
@@ -406,13 +440,13 @@ export default function TeamChecklist({
                 const g = progressOf(t);
                 const target = t.target || 1;
                 const pieces = multi ? piecesOf(t, rows) : [];
-                const fromCalendar = multi ? calendarPassed(t) : [];
+                const fromCalendar = autoPosts(t);
+                const autoCounted = isAutoCounted(t);
                 const late = t.due_date && t.due_date < todayKey && (status === 'TODO' || status === 'DOING' || status === 'REDO');
-                const canSubmit = multi || status === 'TODO' || status === 'DOING' || status === 'REDO';
+                const canSubmit = !autoCounted && (multi || status === 'TODO' || status === 'DOING' || status === 'REDO');
                 const isOpen = !!open[t.id];
                 const formOpen = submitting?.id === t.id;
-                const sentIds = new Set(pieces.map(piecePostId));
-                const choices = calendarPosts(t).filter((p) => !DONE_POST.has(p.status) && !sentIds.has(p.id));
+                const choices = choicesOf(t);
                 return (
                   <Fragment key={t.id}>
                     <tr className={`tc-tr tc-${status.toLowerCase()} ${late ? 'tc-late' : ''}`}>
@@ -449,6 +483,7 @@ export default function TeamChecklist({
                       <td data-label="สถานะ"><span className={`badge ${taskBadgeClass(status)}`}>{TASK_STATUS_LABEL[status]}</span></td>
                       <td data-label="จัดการ">
                         <div className="tc-actions">
+                          {autoCounted && <span className="meta">นับอัตโนมัติ ไม่ต้องส่ง</span>}
                           {canSubmit && !formOpen && (
                             <button className="btn sm success" disabled={busy} onClick={() => openForm(t)}>
                               {multi ? '+ ส่ง 1 ชิ้น' : status === 'REDO' ? 'ส่งงานอีกครั้ง' : 'ส่งงาน'}
@@ -493,41 +528,37 @@ export default function TeamChecklist({
                                   <li key={p.id}>
                                     <div className="tc-piece-main">
                                       <button className="tc-post" onClick={() => onOpenPost(p)}>{p.title}</button>
-                                      <div className="meta">{shortDate(p.date)} · นับจากปฏิทิน ไม่ต้องส่งซ้ำ</div>
+                                      <div className="meta">{shortDate(p.date)} · นับจากปฏิทิน{p.status === 'REVIEW' ? ' · กดชื่อคลิปเพื่อตรวจ' : ''}</div>
                                     </div>
-                                    <span className="badge published">{POST_STATUS_TH[p.status]}</span>
+                                    <span className={`badge ${p.status === 'REVIEW' ? 'pending' : 'published'}`}>{POST_STATUS_TH[p.status]}</span>
                                   </li>
                                 ))}
                               </ol>
                             ) : (
-                              <div className="meta">ยังไม่มีชิ้นที่ส่ง · กด &quot;+ ส่ง 1 ชิ้น&quot; เมื่อทำเสร็จแต่ละชิ้น</div>
+                              <div className="meta">{autoCounted ? 'ยังไม่มีคลิป AI ที่รออนุมัติหรืออนุมัติแล้วในปฏิทินสัปดาห์นี้' : 'ยังไม่มีชิ้นที่ส่ง · กด "+ ส่ง 1 ชิ้น" เมื่อทำเสร็จแต่ละชิ้น'}</div>
                             )
                           )}
                           {formOpen && submitting && (
                             <div className="tc-form">
                               <b>{submitting.pieceId ? `ส่งอีกครั้ง: ${submitting.title}` : multi ? `ส่งชิ้นที่ ${g.sent + g.redo + 1}` : 'ส่งงาน'}</b>
-                              {multi && !submitting.pieceId && (
-                                <>
-                                  {choices.length > 0 && (
-                                    <select
-                                      className="control"
-                                      aria-label="เลือกคลิปจากปฏิทิน"
-                                      value={submitting.postId}
-                                      onChange={(e) => setSubmitting({ ...submitting, postId: e.target.value })}
-                                    >
-                                      <option value="">เลือกคลิปจากปฏิทิน หรือพิมพ์ชื่อเองด้านล่าง</option>
-                                      {choices.map((p) => <option key={p.id} value={p.id}>{shortDate(p.date)} · {p.title} ({POST_STATUS_TH[p.status]})</option>)}
-                                    </select>
-                                  )}
-                                  {!submitting.postId && (
-                                    <input
-                                      className="control"
-                                      placeholder="ชื่อชิ้นงาน"
-                                      value={submitting.title}
-                                      onChange={(e) => setSubmitting({ ...submitting, title: e.target.value })}
-                                    />
-                                  )}
-                                </>
+                              {choices.length > 0 && !submitting.pieceId && (
+                                <select
+                                  className="control"
+                                  aria-label="เลือกคลิปจากปฏิทิน"
+                                  value={submitting.postId}
+                                  onChange={(e) => pickPost(t, e.target.value)}
+                                >
+                                  <option value="">{multi ? 'เลือกคลิปจากปฏิทิน หรือพิมพ์ชื่อเองด้านล่าง' : 'เลือกคลิปจากปฏิทิน (ลิงก์และหมายเหตุเติมให้เอง)'}</option>
+                                  {choices.map((p) => <option key={p.id} value={p.id}>{shortDate(p.date)} · {p.title} ({POST_STATUS_TH[p.status]})</option>)}
+                                </select>
+                              )}
+                              {multi && !submitting.pieceId && !submitting.postId && (
+                                <input
+                                  className="control"
+                                  placeholder="ชื่อชิ้นงาน"
+                                  value={submitting.title}
+                                  onChange={(e) => setSubmitting({ ...submitting, title: e.target.value })}
+                                />
                               )}
                               <input
                                 className="control"

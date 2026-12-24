@@ -78,7 +78,7 @@ export function weeklyTemplate(monday: Date): TemplateItem[] {
     {
       key: 'ai-clips',
       title: 'คลิปสั้น AI 30 วิ 14 ชิ้น (วันละ 2)',
-      detail: 'ผ่านเกณฑ์ PPS ก่อนโพสต์ และมีคนอนุมัติ 1 คน · นับอัตโนมัติจากคลิป AI ในปฏิทินที่อนุมัติ/โพสต์แล้ว',
+      detail: 'ผ่านเกณฑ์ PPS ก่อนโพสต์ และมีคนอนุมัติ 1 คน · นับอัตโนมัติจากปฏิทิน ไม่ต้องกดส่ง',
       day: 'week',
       target: 14,
       auto: 'ai_clips',
@@ -93,7 +93,7 @@ export function weeklyTemplate(monday: Date): TemplateItem[] {
     {
       key: 'personal-brand',
       title: 'คลิปยืนพูดหน้ากล้อง (personal brand) 4–5 ชิ้น',
-      detail: 'ปันหรือคนโชว์รูม · ถ่ายเป็นล็อต · นับอัตโนมัติจากคลิปที่ติ๊ก "Personal brand" ในปฏิทิน',
+      detail: 'ปันหรือคนโชว์รูม · ถ่ายเป็นล็อต · ส่งทีละคลิปโดยเลือกจากปฏิทิน',
       day: 'week',
       target: 4,
       auto: 'personal_brand',
