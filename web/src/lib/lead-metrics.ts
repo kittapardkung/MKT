@@ -36,8 +36,19 @@ export function leadOrigin(l: Pick<Lead, 'source'>): LeadOrigin {
   return /call\s*center|เจ้าของส่งเข้า/i.test(l.source || '') ? 'organic' : 'ad';
 }
 
-export const ORIGIN_LABEL: Record<LeadOrigin, string> = { ad: 'โฆษณา (Meta Ad)', organic: 'ออร์แกนิก' };
-export const ORIGIN_NOTE = 'แยกแบบอนุมาน: Facebook Messenger = โฆษณา · Call Center = ออร์แกนิก';
+export const ORIGIN_LABEL: Record<LeadOrigin, string> = { ad: 'Meta', organic: 'Call Center' };
+export const ORIGIN_NOTE = 'แยกแบบอนุมาน: Facebook Messenger = เบอร์จาก Meta Ad · Call Center = ออร์แกนิก';
+
+/** แยกจำนวนเบอร์ตามแหล่ง (ใช้กับรายการลีดชุดใดก็ได้ เช่น ช่วงวันที่ที่เลือก) */
+export function originSplit(leads: Pick<Lead, 'source'>[]): { ad: number; organic: number } {
+  const ad = leads.filter((l) => leadOrigin(l) === 'ad').length;
+  return { ad, organic: leads.length - ad };
+}
+
+/** ข้อความสั้นแบบเดียวกันทุกหน้า เช่น "Meta 67 · Call Center 27" */
+export function originSplitText(s: { ad: number; organic: number }): string {
+  return `${ORIGIN_LABEL.ad} ${s.ad} · ${ORIGIN_LABEL.organic} ${s.organic}`;
+}
 
 /** นับลีดของเดือน (นิยามเดียวกับหน้า ADS และหน้าภาพรวม) · ad/organic นับเฉพาะลีดซื้อ */
 export function monthLeadCounts(

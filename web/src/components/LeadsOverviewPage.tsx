@@ -1,3 +1,4 @@
+import { ORIGIN_NOTE, originSplit, originSplitText } from '@/lib/lead-metrics';
 import { useMemo, useState, type ReactNode } from 'react';
 import type { Lead } from '@/lib/types';
 import { MONTHS_TH, parseDate, ymd } from '@/lib/date-utils';
@@ -340,6 +341,7 @@ export default function LeadsOverviewPage({ leads, targetCard }: { leads: Lead[]
             </span>
           </div>
           <div className="kpi-value">{total}</div>
+          <div className="kpi-foot" title={ORIGIN_NOTE}>{originSplitText(originSplit(leads))}</div>
         </div>
         <div className="card kpi-cell">
           <div className="kpi-title">
@@ -349,7 +351,9 @@ export default function LeadsOverviewPage({ leads, targetCard }: { leads: Lead[]
             </span>
           </div>
           <div className="kpi-value">{newThisMonth.length}</div>
-          <div className="kpi-foot">{pct(newThisMonth.length, total)}% ของลีดทั้งหมด</div>
+          <div className="kpi-foot" title={ORIGIN_NOTE}>
+            {originSplitText(originSplit(newThisMonth))} · {pct(newThisMonth.length, total)}% ของลีดทั้งหมด
+          </div>
         </div>
         <div className="card kpi-cell">
           <div className="kpi-title">
